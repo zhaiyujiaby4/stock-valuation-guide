@@ -14,6 +14,7 @@ TAX = 0.21             # 一次性损益按 21% 联邦税率折成税后
 WINDOW = 5 * 365       # 跟过去 5 年比
 R, YEARS = 0.10, 10    # 想要的年回报、年数
 EXIT_PE = 18           # 10 年后的市盈率上限
+FAR = 0.65             # 现价不到区间下限的这个比例，说明市场给的倍数早就变了，改用折中区间
 G_BOOK = 0.04          # 反推净资产回报率时，净资产每年增长 4%
 CACHE = sys.argv[sys.argv.index('--cache') + 1] if '--cache' in sys.argv else None
 REBUILD = '--rebuild' in sys.argv
@@ -42,11 +43,18 @@ SBC = ['ShareBasedCompensation', 'AllocatedShareBasedCompensationExpense', 'Adju
 OTH, GLI, EQS, DEQ = 'OtherNonoperatingIncomeExpense', 'GainLossOnInvestments', 'EquitySecuritiesFvNiGainLoss', 'DebtAndEquitySecuritiesGainLoss'
 UNR, UNI, EMD = 'EquitySecuritiesFvNiUnrealizedGainLoss', 'UnrealizedGainLossOnInvestments', 'EquityMethodInvestmentRealizedGainLossOnDisposal'
 AUTO = [EQS, GLI, DEQ, UNI, UNR, EMD]   # 没有人工指定时，取第一个最近一年有数的科目
-INV = {'MSFT': [GLI, OTH], 'NVDA': [GLI], 'GOOGL': [EQS], 'GOOG': [EQS], 'META': [UNR], 'AMZN': [OTH], 'TSLA': [UNI], 'ORCL': [GLI], 'CRM': [GLI], 'AMD': [OTH],
+INV = {**{t: [] for t in 'MMM ORA ETR D TXNM BX KKR CG GLXY FLR'.split()},
+       # 3M 填的是累计余额不是当季数，福陆的全年数和前三季口径不同，都改按公告逐季剔；奥玛特是每季都有的税收抵免出售；公用事业的核电退役基金涨跌大多由监管账户抵消；
+       # 黑石、KKR、凯雷的投资收益有一大半归外部投资人；Galaxy 的主业就是持有数字资产
+       'CNP': [], 'BIIB': [],      # 森特波因特有方向相反的挂钩债务，两边都不剔；渤健申报的正负号前后不一
+       'MSFT': [GLI, OTH], 'NVDA': [GLI], 'GOOGL': [EQS], 'GOOG': [EQS], 'META': [UNR], 'AMZN': [OTH], 'TSLA': [UNI], 'ORCL': [GLI], 'CRM': [GLI], 'AMD': [OTH],
        'INTC': [EQS], 'QCOM': [GLI], 'MU': [UNI], 'AMAT': [GLI], 'NOW': [OTH], 'CSCO': [GLI], 'UBER': [DEQ], 'WMT': [GLI], 'KO': [EQS], 'BKNG': [EQS],
        'MRK': [EQS], 'PFE': [EMD], 'AMGN': [UNI], 'AXP': [EMD],
        **{t: [] for t in 'AAPL AVGO ADBE TXN LRCX NFLX IBM PLTR INTU COST HD MCD NKE SBUX PEP PG DIS LOW TGT LLY JNJ UNH ABBV TMO ABT JPM BAC MA GS CVX COP CAT UPS BA LMT DE RTX UNP T VZ'.split()}}
 MANUAL = {'NFLX': {'2026-03-31': 2.8e9}}  # 与华纳兄弟探索的并购终止，收到终止费（公告里核对）
+IMPFIX = {'AVTR': {'2025-12-31': 0},      # 减值发生在第三季，第四季的申报重复填了一次
+          'VMI': {'2026-06-27': 0}, 'CMI': {'2026-09-30': 0},      # 去年的减值被重复标到今年
+          'DVA': {'2026-09-30': 28.2e6}}  # 其中 3400 万美元由少数股东承担
 # 一次性的税收收益（正）或税费（负），税后金额，都来自公司公告。只核对了最近一年税率明显反常、又靠市盈率下结论的公司
 TAXONE = {'QCOM': {'2025-09-28': -5.7e9, '2026-03-29': 5.7e9},      # 递延税资产先减记、后转回
           'IBM': {'2025-09-30': -.3e9, '2025-12-31': 1.468e9},      # 税法变化；税务审计了结
@@ -256,9 +264,9 @@ def first(F, tag, unit, adj=None):
 
 def quarters(A):
     """{季末: (单季值, 申报日)}。没有单季数就用累计数相减"""
-    out = {}
+    out, span = {}, {}
     for (s, e), v in A.items():      # 同一季的起始日写法可能不同，取最早公布的那次
-        if s and 75 <= gap(s, e) <= 125 and (e not in out or v[1] < out[e][1]): out[e] = v
+        if s and 75 <= gap(s, e) <= 125 and (e not in out or (v[1], abs(gap(s, e) - 91)) < (out[e][1], span[e])): out[e] = v; span[e] = abs(gap(s, e) - 91)      # 改财年的公司同一天会有 3 个月和 4 个月两个数，取 3 个月的
     for (s, e), v in sorted(A.items()):
         if s and gap(s, e) > 150 and e not in out:
             p = [w for (s2, e2), w in A.items() if s2 == s and e2 < e and 75 <= gap(e2, e) <= 125]
@@ -317,7 +325,10 @@ def judge(k, price, x, mults, vals, div, near):
     if r['why']: return r
     r['lo'], r['hi'] = x * p1, x * p3
     hard = k != 'B' and r['need'] > .18
-    r['v'] = '便宜' if price < r['lo'] and not hard else '偏贵' if price > r['hi'] or hard else '中间'
+    r['v'] = ('中间' if hard else '便宜') if price < r['lo'] else '偏贵' if price > r['hi'] or hard else '中间'
+    if k != 'B' and price < FAR * r['lo']:
+        # 用旧记录试过：这种情况一年后倍数回到原区间下限以上的只有三分之一，折中的倍数误差最小。结论不变，只是区间更实际
+        r['far'] = (r['lo'], r['hi']); q = (price / r['lo']) ** .5; r['lo'] *= q; r['hi'] *= q
     return r
 
 def feats(rows, x):
@@ -345,10 +356,12 @@ def tree(m, f):      # 一棵树：[特征, 界线, 缺数时往左, 左, 右]�
 
 def load_json(name):
     p = os.path.join(HERE, name); return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
-def load_guide():
-    p = os.path.join(HERE, 'guide.js'); s = open(p, encoding='utf-8').read() if os.path.exists(p) else ''
-    return json.loads(s[s.index('=') + 1:].rstrip().rstrip(';')) if s else {}
+def load_guide(name='guide.js'):
+    p = os.path.join(HERE, name); s = open(p, encoding='utf-8').read() if os.path.exists(p) else ''
+    return json.JSONDecoder().raw_decode(s[s.index('=') + 1:])[0] if s else {}
 MODEL, GUIDE = load_json('model.json'), load_guide()
+E4 = []      # 第四季改用净利润÷股数的记录，检查用
+ONCE = load_guide('onetime.js')      # 公告里写明的大额一次性项目：{代码: [[季末, 每股税后（正数是多赚）, 中文, 英文, 公告链接], …]}
 def next_year(t, group, rows, x, price, f):
     """未来四季每股（保守、中间、乐观）。有公司指引、之后又没出新财报的用指引算好的数；其余用本站模型。亏损的不给"""
     g = GUIDE.get(t)
@@ -393,7 +406,8 @@ def build(c, chart, F, spy, fx):
     turn = lambda A: {**{e: (v, f, 1) for e, (v, f) in annual(A).items()}} if ann else quarters(A)
     np, sp = [merge([first(F, g, *a) for g in tags]) for tags, a in ((NI, (uu,)), (SH, ('shares', up)))]
     def eps(g):      # 财报里偶尔把每股数填错（-0.10 填成 -100），和净利润÷股数差 20 倍以上的不用
-        return {q: w for q, w in first(F, g, us, dn).items() if not (q in np and q in sp and sp[q][0] > 0 and abs(w[0]) > 20 * abs(np[q][0] / sp[q][0] * ratio) + 1)}
+        fix = lambda q, w: (-w[0], *w[1:]) if q in np and q in sp and np[q][0] < 0 < w[0] and abs(w[0] * sp[q][0] / ratio / -np[q][0] - 1) < .3 else w      # 亏损写成了正数
+        return {q: fix(q, w) for q, w in first(F, g, us, dn).items() if not (q in np and q in sp and sp[q][0] > 0 and abs(w[0]) > 20 * abs(np[q][0] / sp[q][0] * ratio) + 1)}
     E = merge([turn(eps(g)) for g in EPS])
     N = merge([turn(first(F, g, uu)) for g in NI])
     shares = {}
@@ -422,6 +436,13 @@ def build(c, chart, F, spy, fx):
         if e not in shares and e in N and abs(E[e][0]) > .02 and N[e][0] / E[e][0] > 0: shares[e] = N[e][0] / E[e][0]
     for e in N:
         if e not in E and shares.get(e): E[e] = (N[e][0] / shares[e], N[e][1], 1)
+    if not ann:      # 第四季是全年减前三季。年中刚上市或大量增发的，股数差太多，相减会错，改用当季净利润÷股数
+        direct = {e for g in EPS for (s0, e) in eps(g) if s0 and gap(s0, e) <= 125}
+        for e in [e for e in E if e not in direct and e in N]:
+            y = next((x for x in sorted(shares) if 60 <= gap(e, x) <= 125 and x in direct), None)
+            if y and shares.get(e) and not 1 / 1.15 < shares[y] / shares[e] < 1.15:
+                w = N[e][0] / shares[y]
+                if abs(w - E[e][0]) > max(.1, .25 * abs(w)): E4.append((t, e, round(E[e][0], 2), round(w, 2), round(shares[y] / shares[e], 2))); E[e] = (w, *E[e][1:])
     if t == 'JEF':      # 无投票权股份不在摊薄股数里，用净利润倒推
         shares = {e: N[e][0] / E[e][0] if e in N and E[e][0] > .2 else v for e, v in shares.items()}
     flow = lambda tags, pick=None: merge([turn(first(F, g, uu)) for g in tags], pick)
@@ -460,7 +481,10 @@ def build(c, chart, F, spy, fx):
     inst_sh = lambda e, s: held[e] if s and (1.25 < held.get(e, 0) / s < 30 or full and .85 < held.get(e, 0) / s < 1.1) else s
     inv_tags = INV.get(t); autos = {g: flow([g]) for g in (AUTO if inv_tags is None else inv_tags)}
     biz, disc, imp = flow(BIZ), flow(DISC), merge([flow([GWI[0]]), flow([GWI[1]])], max)
-    man, tx = MANUAL.get(t, {}), TAXONE.get(t, {})
+    for e, v in IMPFIX.get(t, {}).items(): imp[e] = (v, *imp.get(e, (0, e, 1))[1:])
+    man, tx = MANUAL.get(t, {}), TAXONE.get(t, {}); ot = {}
+    for e, v, *_ in ONCE.get(t, []):
+        if e in E: ot[e] = ot.get(e, 0) + v * dn(E[e][1], e) / ratio
     ends = sorted(E); rows = []; n = 1 if ann else 4
     for i, e in enumerate(ends):
         if i < n - 1 or (not ann and gap(ends[i - 3], e) > 310) or e < (c['start'] or '0'): continue
@@ -469,15 +493,15 @@ def build(c, chart, F, spy, fx):
         part = lambda d: sum(d[x][0] for x in q if x in d)
         if inv_tags is None: inv = next((v for v in (part(autos[g]) for g in AUTO) if v), 0)
         else: inv = sum(part(autos[g]) for g in inv_tags)
-        items = [inv + sum(man.get(x, 0) for x in q), part(biz), -part(imp), part(disc), sum(tx.get(x, 0) for x in q)]
+        items = [inv + sum(man.get(x, 0) for x in q), part(biz), -part(imp), part(disc), sum(tx.get(x, 0) for x in q), sum(ot.get(x, 0) for x in q) * (s or 0)]
         per = lambda v: v / s if v is not None and s else None
         one = lambda d, y: d[y][0] if y in d else 0
-        core = ttm - ((items[0] + items[1]) * (1 - TAX) + items[2] + items[3] + items[4]) / s if s else ttm
+        core = ttm - ((items[0] + items[1]) * (1 - TAX) + items[2] + items[3] + items[4] + items[5]) / s if s else ttm
         bv = QE.get(e, (None,))[0]; pf = pref(e)
         z = inst_sh(e, s); pb = lambda v: v / z if v is not None and z else None
         bv = pb(bv - pf) if bv is not None else None
         tb = bv - pb(GD.get(e, (0,))[0] + IN.get(e, (0,))[0]) if bv is not None else None
-        rows.append(dict(end=e, filed=max(E[x][1] for x in q), E=ttm, e=core, B=bv, b=tb, C=per(tot(CF)), S=per(tot(RV)), sb=per(tot(SB)), items=items, sh=z and z / spun(e), q=[E[x][0] - ((sum(autos[g][x][0] for g in (AUTO if inv_tags is None else inv_tags) if x in autos[g] and part(autos[g]) == inv or inv_tags is not None and x in autos[g]) + man.get(x, 0) + one(biz, x)) * (1 - TAX) - one(imp, x) + one(disc, x) + tx.get(x, 0)) / s if s else E[x][0] for x in q], qe=q))
+        rows.append(dict(end=e, filed=max(E[x][1] for x in q), E=ttm, e=core, B=bv, b=tb, C=per(tot(CF)), S=per(tot(RV)), sb=per(tot(SB)), items=items, sh=z and z / spun(e), q=[E[x][0] - ((sum(autos[g][x][0] for g in (AUTO if inv_tags is None else inv_tags) if x in autos[g] and part(autos[g]) == inv or inv_tags is not None and x in autos[g]) + man.get(x, 0) + one(biz, x)) * (1 - TAX) - one(imp, x) + one(disc, x) + tx.get(x, 0)) / s - ot.get(x, 0) if s else E[x][0] for x in q], qr=[E[x][0] for x in q], qe=q))
     if not rows: raise ValueError('没有可用的财报')
     rows.sort(key=lambda r: (r['filed'], r['end']))
     born = {}      # 每个财报截止日第一次出现在哪天的财报里
@@ -555,7 +579,7 @@ def build(c, chart, F, spy, fx):
         while j + 1 < len(rows) and rows[j + 1]['filed'] < dt: j += 1
         if i >= o['s'] and j >= 0 and ahead[j] and ahead[j] > 0 and gap(rows[j]['end'], dt) < stale: w.append(p * (rate[i] if rate else 1) / ahead[j])
     w.sort(); fwd = [sig(pct(w, z)) for z in (.25, .5, .75)] if len(w) >= 500 and ahead[-1] is None and all(z is None or z > 0 for y, z in zip(rows, ahead) if gap(y['end'], x['end']) < 1080) else [None] * 3
-    extra = [money(x['E'] / o['f']), money(x['sb'] / o['f']) if x['sb'] and x['S'] and 0 < x['sb'] < .5 * x['S'] else None, *fwd, round(o['div'], 2), money(x['e'] / o['f'])]
+    extra = [money(x['E'] / o['f']), money(x['sb'] / o['f']) if x['sb'] and x['S'] and 0 < x['sb'] < .5 * x['S'] else None, *fwd, round(o['div'], 2), money(x['e'] / o['f']), [money(v) for v in o['core']['far']] if o['core'].get('far') else 0]
     ago = [y for y in rows if 330 <= gap(y['end'], x['end']) <= 400]
     yoy = lambda k: round(x[k] / ago[-1][k] - 1, 3) if ago and x[k] is not None and ago[-1][k] and ago[-1][k] > 0 and k not in {**x.get('kept', {}), **ago[-1].get('kept', {})} else None
     if any(q >= 1.15 and iso_ago(x['end'], 730) < d <= o['date'] for d, q in spins): yoy = lambda k: None
