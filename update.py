@@ -38,6 +38,7 @@ CSO = 'CommonStockSharesOutstanding'
 OUT = 'EntityCommonStockSharesOutstanding'                # 封面上的总股数，实在没有别的才用
 BIZ, DISC = ['GainLossOnSaleOfBusiness'], ['IncomeLossFromDiscontinuedOperationsNetOfTaxAttributableToReportingEntity', 'IncomeLossFromDiscontinuedOperationsNetOfTax']
 GWI = ['GoodwillAndIntangibleAssetImpairment', 'GoodwillImpairmentLoss']
+SBC = ['ShareBasedCompensation', 'AllocatedShareBasedCompensationExpense', 'AdjustmentsForSharebasedPayments', 'ExpenseFromSharebasedPaymentTransactionsWithEmployees']      # 发给员工的股票
 OTH, GLI, EQS, DEQ = 'OtherNonoperatingIncomeExpense', 'GainLossOnInvestments', 'EquitySecuritiesFvNiGainLoss', 'DebtAndEquitySecuritiesGainLoss'
 UNR, UNI, EMD = 'EquitySecuritiesFvNiUnrealizedGainLoss', 'UnrealizedGainLossOnInvestments', 'EquityMethodInvestmentRealizedGainLossOnDisposal'
 AUTO = [EQS, GLI, DEQ, UNI, UNR, EMD]   # 没有人工指定时，取第一个最近一年有数的科目
@@ -51,7 +52,7 @@ TAXONE = {'QCOM': {'2025-09-28': -5.7e9, '2026-03-29': 5.7e9},      # 递延税�
           'IBM': {'2025-09-30': -.3e9, '2025-12-31': 1.468e9},      # 税法变化；税务审计了结
           'COO': {'2021-01-31': 2.0e9, '2026-07-31': 307.2e6},      # 知识产权转到英国；税务审计了结
           'VICR': {'2025-12-31': 27.3e6}}                           # 递延税资产入账
-ALL_TAGS = set(EPS + SH + NI + EQ + PREF + GW + IA + OCF + REV + BIZ + DISC + GWI + AUTO + [OTH, NII, NON, OUT, CSO, LIQ, OEI, PSO, TSO, GWA])
+ALL_TAGS = set(EPS + SH + NI + EQ + PREF + GW + IA + OCF + REV + BIZ + DISC + GWI + AUTO + SBC + [OTH, NII, NON, OUT, CSO, LIQ, OEI, PSO, TSO, GWA])
 FORMS = ('10-Q', '10-K', '20-F', '40-F', '6-K')
 
 # ---------- 口径 ----------
@@ -378,7 +379,7 @@ def build(c, chart, F, spy, fx):
     if t == 'JEF':      # 无投票权股份不在摊薄股数里，用净利润倒推
         shares = {e: N[e][0] / E[e][0] if e in N and E[e][0] > .2 else v for e, v in shares.items()}
     flow = lambda tags, pick=None: merge([turn(first(F, g, uu)) for g in tags], pick)
-    CF, RV = flow(OCF), flow(REV, max)
+    CF, RV, SB = flow(OCF), flow(REV, max), flow(SBC)
     if group == '银行':
         a, b = flow([NII]), flow([NON])
         for e in a:
@@ -429,7 +430,7 @@ def build(c, chart, F, spy, fx):
         z = inst_sh(e, s); pb = lambda v: v / z if v is not None and z else None
         bv = pb(bv - pf) if bv is not None else None
         tb = bv - pb(GD.get(e, (0,))[0] + IN.get(e, (0,))[0]) if bv is not None else None
-        rows.append(dict(end=e, filed=max(E[x][1] for x in q), E=ttm, e=core, B=bv, b=tb, C=per(tot(CF)), S=per(tot(RV)), items=items, sh=z and z / spun(e)))
+        rows.append(dict(end=e, filed=max(E[x][1] for x in q), E=ttm, e=core, B=bv, b=tb, C=per(tot(CF)), S=per(tot(RV)), sb=per(tot(SB)), items=items, sh=z and z / spun(e)))
     if not rows: raise ValueError('没有可用的财报')
     rows.sort(key=lambda r: (r['filed'], r['end']))
     born = {}      # 每个财报截止日第一次出现在哪天的财报里
@@ -474,13 +475,17 @@ def build(c, chart, F, spy, fx):
             if core is None or not a['why']: core, raw, prev = a, b, core
             if not a['why']: break
             if not skip: skip = a['why']
+        # 换了尺子的，再用盈利和现金流各问一次：两样都要连续十年每年增长 18% 以上才撑得住现价，原来的“中间”改成“偏贵”，“便宜”改成“中间”
+        if core['k'] in 'CS' and core['k'] != order[0] and core['v'] in ('便宜', '中间') and x['C'] and x['C'] > 0 \
+           and all(need_growth(price, v / f, div, EXIT_PE) > .18 for v in (x['e'], x['C']) if v and v > 0):
+            core.update(v='偏贵' if core['v'] == '中间' else '中间', why='按现在赚的钱算太贵'); raw.update(v=core['v'], why=core['why'])
         if any(q >= 1.15 and iso_ago(x['end'], 365) < d <= dd for d, q in spins):      # 一年内拆出去一大块业务，前后没法比
             for o in (core, raw): o.update(v='看不清', why='刚拆分出一块业务', lo=None, hi=None)
         roe = x['E'] / x['B'] if x['B'] and x['B'] > 0 else None
         if core['k'] == 'B' and core['v'] == '便宜' and group in ('银行', '保险'):
             h = [y['E'] / y['B'] for y in old if y['B'] and y['B'] > 0]
             if roe is not None and roe < .6 * st.median(h): core.update(v='看不清', why='赚钱能力明显变差')
-        o = dict(t=t, end=x['end'], filed=x['filed'], date=dd, price=price, items=x['items'], core=core, raw=raw, swap=skip if core['k'] != order[0] else '', roe=roe, i=i, s=s, x=x, f=f)
+        o = dict(t=t, end=x['end'], filed=x['filed'], date=dd, price=price, items=x['items'], core=core, raw=raw, swap=skip if core['k'] != order[0] else '', roe=roe, i=i, s=s, x=x, f=f, div=div)
         fut = str(D.date.fromisoformat(dd) + D.timedelta(365)); a = bisect.bisect_left(dates, fut)
         o['x12'] = round((adjc[dates[a]] / adjc[dd] - spy[dates[a]] / spy[dd]) * 100, 1) if a < len(dates) and all(z in adjc and z in spy for z in (dd, dates[a])) else None
         return o
@@ -491,11 +496,18 @@ def build(c, chart, F, spy, fx):
     for k in ('e', 'b' if group in FIN else 'B', 'C', 'S'):
         w = [y for y in M[k][o['s']:o['i'] + 1] if y]; v = M[k][o['i']]
         ruler.append([sig(v), round(100 * sum(y < v for y in w) / len(w)) if v and len(w) >= 500 else None])
+    # 过去 5 年每天的股价，相当于“之后一年实际赚到的盈利”的多少倍。拿它跟“现价 ÷ 未来一年预测”比，才是同一种比法
+    ahead = [next((y['e'] for y in rows if 350 <= gap(z['end'], y['end']) <= 380), None) for z in rows]; j, w = -1, []
+    for i, (dt, p) in enumerate(px):
+        while j + 1 < len(rows) and rows[j + 1]['filed'] < dt: j += 1
+        if i >= o['s'] and j >= 0 and ahead[j] and ahead[j] > 0 and gap(rows[j]['end'], dt) < stale: w.append(p * (rate[i] if rate else 1) / ahead[j])
+    w.sort(); fwd = [sig(pct(w, z)) for z in (.25, .5, .75)] if len(w) >= 500 and ahead[-1] is None and all(z is None or z > 0 for y, z in zip(rows, ahead) if gap(y['end'], x['end']) < 1080) else [None] * 3
+    extra = [money(x['E'] / o['f']), money(x['sb'] / o['f']) if x['sb'] and x['S'] and 0 < x['sb'] < .5 * x['S'] else None, *fwd, round(o['div'], 2), money(x['e'] / o['f'])]
     ago = [y for y in rows if 330 <= gap(y['end'], x['end']) <= 400]
     yoy = lambda k: round(x[k] / ago[-1][k] - 1, 3) if ago and x[k] is not None and ago[-1][k] and ago[-1][k] > 0 and k not in {**x.get('kept', {}), **ago[-1].get('kept', {})} else None
     if any(q >= 1.15 and iso_ago(x['end'], 730) < d <= o['date'] for d, q in spins): yoy = lambda k: None
     cap = round(o['price'] * x['sh'] / 1e9, 1) if x['sh'] else None
-    return flat(o) + [[round(z / 1e9 / o['f'], 3) for z in x['items']], ruler, [yoy('S'), yoy('e'), yoy('C'), yoy('B')], cap], hist
+    return flat(o) + [[round(z / 1e9 / o['f'], 3) for z in x['items']], ruler, [yoy('S'), yoy('e'), yoy('C'), yoy('B')], cap, extra], hist
 
 def sig(x, n=4): return None if x is None else float(f'{x:.{n}g}')
 def money(x): return None if x is None else round(x, 2) if abs(x) >= 1 else round(x, 3)
@@ -523,11 +535,11 @@ def work(a):
     except Exception as e: return c['t'], None, f'{type(e).__name__}: {e}'
 
 HEAD = ['代码', '财报季', '财报截止日', '首次公布日', '定价日', '股价', '口径', '换口径原因', '近一年一次性损益_亿美元', '每股数_未调整', '倍数_未调整', '区间下限_未调整', '区间上限_未调整', '现价要求_未调整', '结论_未调整',
-        '每股数_调整后', '倍数_调整后', '区间下限_调整后', '区间上限_调整后', '现价要求_调整后', '结论_调整后', '看不清的原因', '净资产回报率', '之后一年比标普500_点']
+        '每股数_调整后', '倍数_调整后', '区间下限_调整后', '区间上限_调整后', '现价要求_调整后', '结论_调整后', '看不清或改判的原因', '净资产回报率', '之后一年比标普500_点']
 HEAD_EN = ['ticker', 'season', 'period_end', 'first_filed', 'price_date', 'price', 'measure', 'reason_for_switch', 'one_time_items_usd_bn', 'per_share_reported', 'multiple_reported', 'range_low_reported', 'range_high_reported', 'needed_reported', 'verdict_reported',
-           'per_share_adjusted', 'multiple_adjusted', 'range_low_adjusted', 'range_high_adjusted', 'needed_adjusted', 'verdict_adjusted', 'unclear_reason', 'return_on_equity', 'next_year_vs_sp500_pts']
+           'per_share_adjusted', 'multiple_adjusted', 'range_low_adjusted', 'range_high_adjusted', 'needed_adjusted', 'verdict_adjusted', 'reason_unclear_or_changed', 'return_on_equity', 'next_year_vs_sp500_pts']
 EN = {'便宜': 'Cheap', '中间': 'Fair', '偏贵': 'Expensive', '看不清': 'Unclear', '没有这项数据': 'Not reported', '最近一年是负数': 'Negative in the past year', '过去 3 年里有过负数': 'Negative within the past 3 years',
-      '历史数据不到 3 年': 'Less than 3 years of history', '倍数忽高忽低': 'Multiple swung widely', '数字突然暴增': 'Figure suddenly jumped', '数字突然大跌': 'Figure suddenly dropped', '刚拆分出一块业务': 'Recently split off a business', '赚钱能力明显变差': 'Profitability dropped sharply'}
+      '历史数据不到 3 年': 'Less than 3 years of history', '倍数忽高忽低': 'Multiple swung widely', '数字突然暴增': 'Figure suddenly jumped', '数字突然大跌': 'Figure suddenly dropped', '刚拆分出一块业务': 'Recently split off a business', '按现在赚的钱算太贵': 'Too expensive for what it earns now', '赚钱能力明显变差': 'Profitability dropped sharply'}
 KIND = {'E': ('市盈率', 'P/E'), 'B': ('市净率', 'P/B'), 'C': ('市现率', 'P/CF'), 'S': ('市销率', 'P/S')}
 def table(rows, info, name):
     for en in (0, 1):
@@ -599,7 +611,7 @@ def main():
     if gap(date, str(D.date.today())) > 7: raise SystemExit('股价日期太旧，停止更新')
     info = {c['t']: [c['zh'], c['en'], c['group'], byhand(c['t'], hist) or int(c['annual'] or 0), int(c['t'] in INV)] for c in cos if c['t'] in hist}
     skip = {c['t']: [c['zh'], c['en']] for c in cos if c['t'] not in hist}
-    now.sort(key=lambda r: -(r[-1] or 0))
+    now.sort(key=lambda r: -(r[len(COLS) + 3] or 0))
     every = [r for a in hist.values() for r in a]; seasons = {}
     for r in every: seasons.setdefault(r[1], []).append(r)
     for t, a in hist.items(): put(f't/{fname(t)}.js', f'HIS["{t}"]=[\n' + ',\n'.join(js(r) for r in a) + '\n];\n')
