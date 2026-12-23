@@ -372,6 +372,15 @@ def next_year(t, group, rows, x, price, f):
     z = feats(rows, x) + [MODEL['groups'].index(group)]
     return [0, *[money(x['e'] * (1 + q) / f) for q in sorted(tree(MODEL[k], z) for k in ('lo', 'mid', 'hi'))]]
 
+def jump(rows, f):
+    """最新一季的盈利是不是突然变了样：跟去年同季、跟前三季的平均都差很多。多半是一次性的收入或损失还没剔除，列出来人工去核对公告。
+    用最近一年已经核对出来的项目试过：占全年盈利 25% 以上的，能抓到大约四分之三"""
+    h = [(r['end'], r['q'][-1] / f) for r in rows]; q = [v for _, v in h]
+    if len(q) < 6: return None
+    year = next((v for e, v in h if 350 <= gap(e, h[-1][0]) <= 380), None); near = sum(q[-4:-1]) / 3; new = q[-1]
+    diff = min([new - near] + ([new - year] if year is not None else []), key=abs)
+    if abs(diff) <= max(.5 * st.median(map(abs, q[-9:-1])), .15 * sum(map(abs, q[-4:]))): return None
+    return [new, year, near, diff, sum(q[-4:])]
 def build(c, chart, F, spy, fx):
     t, group = c['t'], c['group']; order = chain(c['kind'], group)
     ch = chart['chart']['result'][0]; ev = ch.get('events', {}); off = ch['meta'].get('gmtoffset', -18000)
@@ -584,7 +593,7 @@ def build(c, chart, F, spy, fx):
     yoy = lambda k: round(x[k] / ago[-1][k] - 1, 3) if ago and x[k] is not None and ago[-1][k] and ago[-1][k] > 0 and k not in {**x.get('kept', {}), **ago[-1].get('kept', {})} else None
     if any(q >= 1.15 and iso_ago(x['end'], 730) < d <= o['date'] for d, q in spins): yoy = lambda k: None
     cap = round(o['price'] * x['sh'] / 1e9, 1) if x['sh'] else None
-    return flat(o) + [[round(z / 1e9 / o['f'], 3) for z in x['items']], ruler, [yoy('S'), yoy('e'), yoy('C'), yoy('B')], cap, extra, next_year(t, group, rows, x, o['price'], o['f'])], hist
+    return flat(o) + [[round(z / 1e9 / o['f'], 3) for z in x['items']], ruler, [yoy('S'), yoy('e'), yoy('C'), yoy('B')], cap, extra, next_year(t, group, rows, x, o['price'], o['f'])], hist, None if ann else jump(rows, o['f'])
 
 def sig(x, n=4): return None if x is None else float(f'{x:.{n}g}')
 def money(x): return None if x is None else round(x, 2) if abs(x) >= 1 else round(x, 3)
@@ -628,6 +637,24 @@ def table(rows, info, name):
                 else: q[8] = round(q[8] * 10, 1)
                 w.writerow([info[r[0]][1] if en else info[r[0]][0] or info[r[0]][1]] + q)
 
+def tocheck(jumps, now, info, cik):
+    """盈利突变、还没人核对过公告的公司，写进 data/check.csv。核对完把财报截止日填进 checked.json，或者把项目写进 onetime.js，就不再列"""
+    done = load_json('checked.json'); R = {r[0]: r for r in now}; out = []
+    for t, j in jumps.items():
+        r = R.get(t)
+        if not j or not r or t not in info or done.get(t, '') >= r[2] or any(z[0] == r[2] for z in ONCE.get(t, [])): continue
+        new, year, near, diff, total = j
+        out.append([info[t][0] or info[t][1], t, r[2], r[3], *[money(v) for v in (new, year, near)], '偏高' if diff > 0 else '偏低', round(100 * abs(diff) / max(abs(total), 1e-9)), money(total), money(total - diff), r[20],
+                    f'https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={cik.get(t, t)}&type=8-K&count=10'])
+    out.sort(key=lambda z: -z[8])
+    head = ['公司', '代码', '财报截止日', '首次公布日', '最新一季每股盈利', '去年同季', '前三季平均', '最新一季偏高还是偏低', '差额占全年盈利_%', '过去一年每股盈利', '换成平时水平后的过去一年', '现在的结论', 'SEC公告']
+    with open(os.path.join(HERE, 'data', 'check.csv'), 'w', newline='', encoding='utf-8-sig') as f: csv.writer(f, lineterminator='\n').writerows([head] + out)
+    print('盈利突变、等人核对公告的', len(out), '家：', ' '.join(z[1] for z in out))
+    if os.environ.get('GITHUB_STEP_SUMMARY'):      # GitHub 运行页面上直接看得到
+        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
+            f.write(f'### 盈利突变、等人核对公告的 {len(out)} 家\n\n' + ''.join('| ' + ' | '.join('' if v is None else str(v) for v in z) + ' |\n' + ('|---' * len(head) + '|\n' if z is head else '') for z in [head] + out))
+    return out
+
 def scorecard(rows):
     out = {}
     for v in ('便宜', '中间', '偏贵', '看不清'):
@@ -670,10 +697,10 @@ def main():
     jobs = [(c, *got[c['t']], spy, {c['cur']: fx[c['cur']]} if c['cur'] else {}) for c in cos if not isinstance(got[c['t']], str)]
     bad = {c['t']: got[c['t']] for c in cos if isinstance(got[c['t']], str)}
     with ProcessPoolExecutor() as ex: res = list(ex.map(work, jobs, chunksize=8))
-    now, hist = [], {}
+    now, hist, jumps = [], {}, {}
     for t, r, err in res:
         if err: bad[t] = err
-        else: now.append(r[0]); hist[t] = r[1]
+        else: now.append(r[0]); hist[t] = r[1]; jumps[t] = r[2]
     for t, e in bad.items(): print('  没算出来', t, e)
     for t in bad:                        # 这次没取到的，保留上次的结果
         h = get(f't/{fname(t)}.js')
@@ -697,6 +724,7 @@ def main():
     put('now.js', 'DB=' + js(dict(date=date, cols=COLS, co=info, skip=skip, now=now, seasons=sorted(seasons, reverse=True), total=len(every), first=big[0] if big else '', score=scorecard(every),
         by={k: scorecard([r for r in every if r[6] == k]) for k in 'EBCS'})) + ';\n')
     table(now, info, 'latest'); table(sorted(every, key=lambda r: (r[1], r[0]), reverse=True), info, 'history')
+    tocheck(jumps, now, info, cik)
     print(date, len(now), '家', len(every), '条', scorecard(every), round(time.time() - t0), '秒')
 
 if __name__ == '__main__':

@@ -16,6 +16,7 @@
 - `update.py`：更新程序，只需要 Python，运行 `python update.py`。里面的 `TAXONE` 是人工核对过的 5 家公司一次性税收影响（高通、IBM、库博、Vicor、捷邦安全），过了那几季会自动失效
 - `data/latest.csv`：最新一次计算。`data/history.csv`：每个财报季的历史记录
 - `data/latest_en.csv`、`data/history_en.csv`：同样的数据，英文表头
+- `data/check.csv`：每周更新时自动找出“最新一季盈利突然变了样”的公司（跟去年同季、前三季平均都差很多），多半是一次性收入或损失还没剔除，等人去核对公告。GitHub 每次运行的摘要页也会列出来。核对完，把项目写进 `onetime.js`，或者把财报截止日填进 `checked.json`，下次就不再列。这个规则能抓到大约四分之三的大额项目，不是全部
 - `data/now.js`、`data/t/`、`data/s/`、`data/extra/`：网页和更新程序用的数据，不用手动改
 
 网页上同时给两种结论：按未来一年和按过去一年，并排列出，不分主次。未来一年的数字按这个顺序取：`forecast.js` 的逐家预测、`guide.js` 的公司指引、`model.json` 的模型估算；过去一年亏损的公司没有。CSV 里全部是按过去一年算的。
