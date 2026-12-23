@@ -38,10 +38,13 @@ const FC={"made":"2026-12-24","c":{"NVDA":{"n":"英伟达","e":"Nvidia","end":"2
 "CAT":{"n":"卡特彼勒","e":"Caterpillar","end":"2026-09-30","until":"","p":581.44,"past":25.21,"eps":[24.507308,28.095091,30.945096]},
 "GE":{"n":"GE 航空航天","e":"GE Aerospace","end":"2026-09-30","until":"","p":349.22,"past":7.7,"eps":[8.109001,9.01418,9.782976]},
 "GEV":{"n":"GE Vernova","e":"GE Vernova","end":"2026-09-30","until":"","p":822.17,"past":11.202362,"eps":[14.566269,19.448134,23.418284]}}};
-// 按未来一年看：现价 ÷ 预测盈利，跟过去 5 年“股价 ÷ 之后一年实际盈利”的中间一半比；增长要求的算法和主结论一样
+// 按未来一年看：现价 ÷ 预测盈利，跟过去 5 年“股价 ÷ 之后一年实际盈利”的中间一半比；增长要求的算法和按过去算一样
 // ex 是 now.js 每家最后那组数：[未剔除盈利, 员工股票, 倍数低, 倍数中, 倍数高, 分红, 剔除后盈利]
 const need18=(p,x,d,m)=>{let a=-.5,b=1.5;for(let i=0;i<50;i++){const g=(a+b)/2,q=(1+g)/1.1;let v=x*m*q**10;for(let k=1;k<11;k++)v+=d*q**k;v<p?a=g:b=g}return a};
-const fv1=(p,e,x)=>{const[,,lo,mid,hi,d]=x;if(!(e>0)||need18(p,e,d,mid?Math.min(18,mid):18)>.18)return'偏贵';if(!lo||hi/lo>2)return'看不清';return p/e<lo?'便宜':p/e>hi?'偏贵':'中间'};
-const fcV=(t,p,x)=>{const e=FC.c[t].eps,v=fv1(p,e[1],x);let cut=0,to='';if(v==='便宜'||v==='中间')for(cut=1;cut<95;cut++){to=fv1(p,e[1]*(1-cut/100),x);if(to!==v)break}return{v,low:fv1(p,e[0],x),cut,to}};
+// 过去的倍数起伏太大或历史不够，就用增长倒推：每年增长 10% 到 18% 才撑得住的价格当区间。先看市净率的公司（k 是 B）不这样做，利润在高点时会显得太便宜
+const fback=x=>!x[2]||x[4]/x[2]>2;
+const fband=(e,x)=>{if(!(e>0))return[null,null];if(!fback(x))return[e*x[2],e*x[4]];const mid=x[3]?Math.min(18,x[3]):18;return[.10,.18].map(g=>{const q=(1+g)/1.1;let v=e*mid*q**10;for(let k=1;k<11;k++)v+=x[5]*q**k;return v})};
+const fv1=(p,e,x,k)=>{const mid=x[3];if(!(e>0)||need18(p,e,x[5],mid?Math.min(18,mid):18)>.18)return'偏贵';if(fback(x)&&k==='B')return'看不清';const[lo,hi]=fband(e,x);return p<lo?'便宜':p>hi?'偏贵':'中间'};
+const fcV=(t,p,x,k)=>{const e=FC.c[t].eps,v=fv1(p,e[1],x,k);let cut=0,to='';if(v==='便宜'||v==='中间')for(cut=1;cut<95;cut++){to=fv1(p,e[1]*(1-cut/100),x,k);if(to!==v)break}const[lo,hi]=p/e[1]>100||fback(x)&&k==='B'?[null,null]:fband(e[1],x);return{v,low:fv1(p,e[0],x,k),cut,to,lo,hi,pe:e[1]>0?p/e[1]:null,back:fback(x)}};
 // 新财报、拆股或股价跳变之后，旧预测不能再用
 const fcOld=(t,x)=>{const f=FC.c[t];return !f.end.includes(x.end)||f.until&&x.date>f.until||x.p<f.p*.6||x.p>f.p*1.6};

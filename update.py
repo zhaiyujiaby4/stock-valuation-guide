@@ -294,6 +294,13 @@ def need_growth(price, x, div, exit_m):
         lo, hi = (g, hi) if v < price else (lo, g)
     return round(g, 4)
 
+def backward(r, price, div):
+    """盈利刚暴增、跟过去没法比时，反过来问：每年增长 10% 到 18% 才撑得住的价格当区间，低于它是便宜，高于它是偏贵"""
+    m = min(EXIT_PE, r['mid']); at = lambda g: r['x'] * m * ((1 + g) / (1 + R)) ** 10 + sum(div * ((1 + g) / (1 + R)) ** n for n in range(1, 11))
+    r['lo'], r['hi'] = at(.10), at(.18)
+    r['v'] = '便宜' if price < r['lo'] else '偏贵' if price > r['hi'] else '中间'
+    r['why'] = '盈利刚暴增，改用增长倒推'
+
 def judge(k, price, x, mults, vals, div, near):
     """一把尺子：体检、跟自己比、反过来问。near 是最近 3 年的数；更早的亏损不管，那时的生意可能已经不一样"""
     r = dict(k=k, x=x, m=price / x if x and x > 0 else None, lo=None, hi=None, need=None, why='', v='看不清')
@@ -302,7 +309,7 @@ def judge(k, price, x, mults, vals, div, near):
     elif min(near) <= 0: r['why'] = '过去 3 年里有过负数'
     elif len(mults) < 700: r['why'] = '历史数据不到 3 年'
     if r['why']: return r
-    a = sorted(mults); p1, p2, p3 = pct(a, .25), pct(a, .5), pct(a, .75)
+    a = sorted(mults); p1, p2, p3 = pct(a, .25), pct(a, .5), pct(a, .75); r['mid'] = p2
     r['need'] = round(G_BOOK + r['m'] * (R - G_BOOK), 4) if k == 'B' else need_growth(price, x, div, min(EXIT_PE, p2) if k == 'E' else p2)
     if p3 / p1 > 2: r['why'] = '倍数忽高忽低'      # 1.6 到 2 之间照样给区间，网页上标明“起伏大”
     elif x > 3 * st.mean(vals): r['why'] = '数字突然暴增'
@@ -473,8 +480,13 @@ def build(c, chart, F, spy, fx):
             a = run({'E': 'e', 'B': 'b'}.get(k, k)); b = run(k)
             if k == 'B' and a['why'] and not b['why']: a = b      # 有形净资产不能用（商誉太大），退回账面净资产
             if core is None or not a['why']: core, raw, prev = a, b, core
-            if not a['why']: break
+            if not a['why'] or k == order[0] == 'E' and a['why'] == '数字突然暴增': break      # 盈利暴增的不换尺子，下面改用增长倒推
             if not skip: skip = a['why']
+        # 先看盈利的公司，盈利刚暴增就改用增长倒推。周期股先看市净率，不走这条路。市盈率忽高忽低的也不走：
+        # 用旧记录试过，按过去盈利倒推，判便宜的只有 36.5% 跑赢大盘，还不如判偏贵的 47.5%
+        if order[0] == core['k'] == 'E' and core['why'] == '数字突然暴增':
+            for o in (core, raw):
+                if o['why'] == '数字突然暴增': backward(o, price, div)
         # 换了尺子的，再用盈利和现金流各问一次：两样都要连续十年每年增长 18% 以上才撑得住现价，原来的“中间”改成“偏贵”，“便宜”改成“中间”
         if core['k'] in 'CS' and core['k'] != order[0] and core['v'] in ('便宜', '中间') and x['C'] and x['C'] > 0 \
            and all(need_growth(price, v / f, div, EXIT_PE) > .18 for v in (x['e'], x['C']) if v and v > 0):
@@ -539,7 +551,7 @@ HEAD = ['代码', '财报季', '财报截止日', '首次公布日', '定价日'
 HEAD_EN = ['ticker', 'season', 'period_end', 'first_filed', 'price_date', 'price', 'measure', 'reason_for_switch', 'one_time_items_usd_bn', 'per_share_reported', 'multiple_reported', 'range_low_reported', 'range_high_reported', 'needed_reported', 'verdict_reported',
            'per_share_adjusted', 'multiple_adjusted', 'range_low_adjusted', 'range_high_adjusted', 'needed_adjusted', 'verdict_adjusted', 'reason_unclear_or_changed', 'return_on_equity', 'next_year_vs_sp500_pts']
 EN = {'便宜': 'Cheap', '中间': 'Fair', '偏贵': 'Expensive', '看不清': 'Unclear', '没有这项数据': 'Not reported', '最近一年是负数': 'Negative in the past year', '过去 3 年里有过负数': 'Negative within the past 3 years',
-      '历史数据不到 3 年': 'Less than 3 years of history', '倍数忽高忽低': 'Multiple swung widely', '数字突然暴增': 'Figure suddenly jumped', '数字突然大跌': 'Figure suddenly dropped', '刚拆分出一块业务': 'Recently split off a business', '按现在赚的钱算太贵': 'Too expensive for what it earns now', '赚钱能力明显变差': 'Profitability dropped sharply'}
+      '历史数据不到 3 年': 'Less than 3 years of history', '倍数忽高忽低': 'Multiple swung widely', '数字突然暴增': 'Figure suddenly jumped', '盈利刚暴增，改用增长倒推': 'Earnings just jumped, so judged by growth needed', '数字突然大跌': 'Figure suddenly dropped', '刚拆分出一块业务': 'Recently split off a business', '按现在赚的钱算太贵': 'Too expensive for what it earns now', '赚钱能力明显变差': 'Profitability dropped sharply'}
 KIND = {'E': ('市盈率', 'P/E'), 'B': ('市净率', 'P/B'), 'C': ('市现率', 'P/CF'), 'S': ('市销率', 'P/S')}
 def table(rows, info, name):
     for en in (0, 1):
