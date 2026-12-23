@@ -1,6 +1,7 @@
 ﻿company,ticker,season,period_end,first_filed,price_date,price,measure,reason_for_switch,one_time_items_usd_bn,per_share_reported,multiple_reported,range_low_reported,range_high_reported,needed_reported,verdict_reported,per_share_adjusted,multiple_adjusted,range_low_adjusted,range_high_adjusted,needed_adjusted,verdict_adjusted,unclear_reason,return_on_equity,next_year_vs_sp500_pts
 Apple,AAPL,2026Q3,2026-09-26,2026-11-03,2026-12-21,342.01,P/E,,0.0,8.97,38.13,251.24,319.12,0.18,Expensive,8.97,38.13,251.24,319.12,0.18,Expensive,,1.178,
 Alphabet (Google),GOOGL,2026Q3,2026-09-30,2026-10-29,2026-12-21,290.16,P/E,,129.58,19.16,15.14,386.82,519.97,0.078,Cheap,10.88,26.66,242.46,315.66,0.14,Fair,,0.35,
+Alphabet Class C (Google),GOOG,2026Q3,2026-09-30,2026-10-29,2026-12-21,285.87,P/E,,129.58,19.16,14.92,389.77,522.29,0.077,Cheap,10.88,26.27,244.03,316.6,0.138,Fair,,0.35,
 Nvidia,NVDA,2026Q3,2026-10-25,2026-12-09,2026-12-21,141.44,P/E,,30.97,9.31,15.19,,,0.076,Unclear,8.3,17.04,,,0.088,Unclear,Multiple swung widely,0.844,
 Microsoft,MSFT,2026Q3,2026-09-30,2026-10-28,2026-12-21,458.76,P/E,,14.84,19.16,23.94,528.53,693.1,0.121,Cheap,17.59,26.09,495.42,629.17,0.13,Cheap,,0.303,
 Amazon,AMZN,2026Q3,2026-09-30,2026-10-30,2026-12-21,269.62,P/CF,Multiple swung widely,69.54,15.4,17.51,292.66,361.32,0.08,Cheap,15.4,17.51,292.66,361.32,0.08,Cheap,,0.22,

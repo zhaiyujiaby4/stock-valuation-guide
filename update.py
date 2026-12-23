@@ -36,7 +36,7 @@ GWI = ['GoodwillAndIntangibleAssetImpairment', 'GoodwillImpairmentLoss']
 OTH, GLI, EQS, DEQ = 'OtherNonoperatingIncomeExpense', 'GainLossOnInvestments', 'EquitySecuritiesFvNiGainLoss', 'DebtAndEquitySecuritiesGainLoss'
 UNR, UNI, EMD = 'EquitySecuritiesFvNiUnrealizedGainLoss', 'UnrealizedGainLossOnInvestments', 'EquityMethodInvestmentRealizedGainLossOnDisposal'
 AUTO = [EQS, GLI, DEQ, UNI, UNR, EMD]   # 没有人工指定时，取第一个最近一年有数的科目
-INV = {'MSFT': [GLI, OTH], 'NVDA': [GLI], 'GOOGL': [EQS], 'META': [UNR], 'AMZN': [OTH], 'TSLA': [UNI], 'ORCL': [GLI], 'CRM': [GLI], 'AMD': [OTH],
+INV = {'MSFT': [GLI, OTH], 'NVDA': [GLI], 'GOOGL': [EQS], 'GOOG': [EQS], 'META': [UNR], 'AMZN': [OTH], 'TSLA': [UNI], 'ORCL': [GLI], 'CRM': [GLI], 'AMD': [OTH],
        'INTC': [EQS], 'QCOM': [GLI], 'MU': [UNI], 'AMAT': [GLI], 'NOW': [OTH], 'CSCO': [GLI], 'UBER': [DEQ], 'WMT': [GLI], 'KO': [EQS], 'BKNG': [EQS],
        'MRK': [EQS], 'PFE': [EMD], 'AMGN': [UNI], 'AXP': [EMD],
        **{t: [] for t in 'AAPL AVGO ADBE TXN LRCX NFLX IBM PLTR INTU COST HD MCD NKE SBUX PEP PG DIS LOW TGT LLY JNJ UNH ABBV TMO ABT JPM BAC MA GS CVX COP CAT UPS BA LMT DE RTX UNP T VZ'.split()}}
