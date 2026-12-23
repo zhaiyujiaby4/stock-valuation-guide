@@ -5,9 +5,11 @@
 [打开网站](https://zhaiyujiaby4.github.io/stock-valuation-guide/)
 
 - `index.html`：网页，右上角切换中文和英文。整个文件夹下载后，双击也能打开
-- `forecast.html`、`forecast.js`：39 家重点公司的未来一年盈利预测，人工做的，不会自动更新。公司出新财报后网页会自动标成“待更新”
+- `forecast.js`（数字）、`forecast/`（每家的假设和依据，显示在公司页里）、`forecast.html`（39 家对比表）：39 家重点公司的未来一年盈利预测，人工做的，不会自动更新。公司出新财报后网页会自动标成“待更新”
 - `companies.csv`：公司名单。想加公司，就加一行代码、中文名、英文名和行业，运行一次更新程序
-- `update.py`：更新程序，只需要 Python，运行 `python update.py`
+- `adjusted.js`：26 家公司自己公布的“调整后”每股盈利，最近四季相加，人工从季报公告里取。公司出新财报后网页会自动不显示旧数
+- `data/extra/year/`：39 家平时只发普通公告的外国公司，最近四季合计由人工从公告里取，带公告链接。每个财报季要手动更新一次，不更新就停在旧的截止日
+- `update.py`：更新程序，只需要 Python，运行 `python update.py`。里面的 `TAXONE` 是人工核对过的 5 家公司一次性税收影响（高通、IBM、库博、Vicor、捷邦安全），过了那几季会自动失效
 - `data/latest.csv`：最新一次计算。`data/history.csv`：每个财报季的历史记录
 - `data/latest_en.csv`、`data/history_en.csv`：同样的数据，英文表头
 - `data/now.js`、`data/t/`、`data/s/`、`data/extra/`：网页和更新程序用的数据，不用手动改
