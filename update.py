@@ -320,6 +320,45 @@ def judge(k, price, x, mults, vals, div, near):
     r['v'] = '便宜' if price < r['lo'] and not hard else '偏贵' if price > r['hi'] or hard else '中间'
     return r
 
+def feats(rows, x):
+    """本站模型用的 13 个特征：盈利、收入、现金流的变化，利润率和自己过去比，等等。训练和每周更新用同一个函数"""
+    c = lambda v, a=-1, b=1.5: max(a, min(b, v))
+    grow = lambda a, b: c((b - a) / a) if a is not None and b is not None and a > 0 else None
+    def at(d):
+        w = [y for y in rows if abs(gap(y['end'], x['end']) - d) <= 20 and y['filed'] <= x['filed']]
+        return min(w, key=lambda y: abs(gap(y['end'], x['end']) - d)) if w else {}
+    a, b, q1, q2 = at(365), at(730), at(91), at(182); e, S = x['e'], x['S']
+    was = [y for y in rows if 0 <= gap(y['end'], x['end']) < 1500]; oe = [y['e'] for y in was]; om = [y['e'] / y['S'] for y in was if y['S'] and y['S'] > 0]
+    return [grow(a.get('e'), e), grow(a.get('S'), S), grow(a.get('C'), x['C']), grow(b.get('e'), a.get('e')),
+            c((e - q1['e']) / e, -1, 1) if q1 else None, c((q1['e'] - q2['e']) / e, -1, 1) if q1 and q2 else None,
+            c((S - q1['S']) / S, -.3, .3) if q1 and S and q1['S'] else None,
+            c(st.median(om) * S / e - 1, -1, 2) if len(om) > 5 and S else None, c(st.median(oe) / e - 1, -1, 2) if len(oe) > 5 else None,
+            c(x['C'] / e, 0, 5) if x['C'] else None, c(x['E'] / e - 1, -1, 1), c(st.pstdev(oe) / e, 0, 3) if len(oe) > 5 else None,
+            c(x['E'] / x['B'] if x['B'] and x['B'] > 0 else 0, -.5, 1)]
+
+def tree(m, f):      # 一棵树：[特征, 界线, 缺数时往左, 左, 右]，叶子是一个数
+    v = m['base']
+    for t in m['trees']:
+        while isinstance(t, list): z = f[t[0]]; t = t[3] if (t[2] if z is None else z in t[1] if isinstance(t[1], list) else z <= t[1]) else t[4]
+        v += t
+    return v
+
+def load_json(name):
+    p = os.path.join(HERE, name); return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+def load_guide():
+    p = os.path.join(HERE, 'guide.js'); s = open(p, encoding='utf-8').read() if os.path.exists(p) else ''
+    return json.loads(s[s.index('=') + 1:].rstrip().rstrip(';')) if s else {}
+MODEL, GUIDE = load_json('model.json'), load_guide()
+def next_year(t, group, rows, x, price, f):
+    """未来四季每股（保守、中间、乐观）。有公司指引、之后又没出新财报的用指引算好的数；其余用本站模型。亏损的不给"""
+    g = GUIDE.get(t)
+    if g and g['end'] == x['end'] and .6 < price / g['p'] < 1.6: return [g['n'], *[money(v) for v in g['v']]]
+    if not MODEL: return None
+    if group == '房地产信托': return [0, *[money(x['C'] * (1 + q) / f) for q in MODEL['reit']]] if x['C'] and x['C'] > 0 else None
+    if x['e'] <= 0 or group not in MODEL['groups']: return None
+    z = feats(rows, x) + [MODEL['groups'].index(group)]
+    return [0, *[money(x['e'] * (1 + q) / f) for q in sorted(tree(MODEL[k], z) for k in ('lo', 'mid', 'hi'))]]
+
 def build(c, chart, F, spy, fx):
     t, group = c['t'], c['group']; order = chain(c['kind'], group)
     ch = chart['chart']['result'][0]; ev = ch.get('events', {}); off = ch['meta'].get('gmtoffset', -18000)
@@ -432,12 +471,13 @@ def build(c, chart, F, spy, fx):
         else: inv = sum(part(autos[g]) for g in inv_tags)
         items = [inv + sum(man.get(x, 0) for x in q), part(biz), -part(imp), part(disc), sum(tx.get(x, 0) for x in q)]
         per = lambda v: v / s if v is not None and s else None
+        one = lambda d, y: d[y][0] if y in d else 0
         core = ttm - ((items[0] + items[1]) * (1 - TAX) + items[2] + items[3] + items[4]) / s if s else ttm
         bv = QE.get(e, (None,))[0]; pf = pref(e)
         z = inst_sh(e, s); pb = lambda v: v / z if v is not None and z else None
         bv = pb(bv - pf) if bv is not None else None
         tb = bv - pb(GD.get(e, (0,))[0] + IN.get(e, (0,))[0]) if bv is not None else None
-        rows.append(dict(end=e, filed=max(E[x][1] for x in q), E=ttm, e=core, B=bv, b=tb, C=per(tot(CF)), S=per(tot(RV)), sb=per(tot(SB)), items=items, sh=z and z / spun(e)))
+        rows.append(dict(end=e, filed=max(E[x][1] for x in q), E=ttm, e=core, B=bv, b=tb, C=per(tot(CF)), S=per(tot(RV)), sb=per(tot(SB)), items=items, sh=z and z / spun(e), q=[E[x][0] - ((sum(autos[g][x][0] for g in (AUTO if inv_tags is None else inv_tags) if x in autos[g] and part(autos[g]) == inv or inv_tags is not None and x in autos[g]) + man.get(x, 0) + one(biz, x)) * (1 - TAX) - one(imp, x) + one(disc, x) + tx.get(x, 0)) / s if s else E[x][0] for x in q], qe=q))
     if not rows: raise ValueError('没有可用的财报')
     rows.sort(key=lambda r: (r['filed'], r['end']))
     born = {}      # 每个财报截止日第一次出现在哪天的财报里
@@ -509,7 +549,8 @@ def build(c, chart, F, spy, fx):
         w = [y for y in M[k][o['s']:o['i'] + 1] if y]; v = M[k][o['i']]
         ruler.append([sig(v), round(100 * sum(y < v for y in w) / len(w)) if v and len(w) >= 500 else None])
     # 过去 5 年每天的股价，相当于“之后一年实际赚到的盈利”的多少倍。拿它跟“现价 ÷ 未来一年预测”比，才是同一种比法
-    ahead = [next((y['e'] for y in rows if 350 <= gap(z['end'], y['end']) <= 380), None) for z in rows]; j, w = -1, []
+    fk = 'C' if group == '房地产信托' else 'e'      # 房地产信托看现金流，其他看盈利
+    ahead = [next((y[fk] for y in rows if 350 <= gap(z['end'], y['end']) <= 380), None) for z in rows]; j, w = -1, []
     for i, (dt, p) in enumerate(px):
         while j + 1 < len(rows) and rows[j + 1]['filed'] < dt: j += 1
         if i >= o['s'] and j >= 0 and ahead[j] and ahead[j] > 0 and gap(rows[j]['end'], dt) < stale: w.append(p * (rate[i] if rate else 1) / ahead[j])
@@ -519,7 +560,7 @@ def build(c, chart, F, spy, fx):
     yoy = lambda k: round(x[k] / ago[-1][k] - 1, 3) if ago and x[k] is not None and ago[-1][k] and ago[-1][k] > 0 and k not in {**x.get('kept', {}), **ago[-1].get('kept', {})} else None
     if any(q >= 1.15 and iso_ago(x['end'], 730) < d <= o['date'] for d, q in spins): yoy = lambda k: None
     cap = round(o['price'] * x['sh'] / 1e9, 1) if x['sh'] else None
-    return flat(o) + [[round(z / 1e9 / o['f'], 3) for z in x['items']], ruler, [yoy('S'), yoy('e'), yoy('C'), yoy('B')], cap, extra], hist
+    return flat(o) + [[round(z / 1e9 / o['f'], 3) for z in x['items']], ruler, [yoy('S'), yoy('e'), yoy('C'), yoy('B')], cap, extra, next_year(t, group, rows, x, o['price'], o['f'])], hist
 
 def sig(x, n=4): return None if x is None else float(f'{x:.{n}g}')
 def money(x): return None if x is None else round(x, 2) if abs(x) >= 1 else round(x, 3)

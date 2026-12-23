@@ -45,6 +45,8 @@ const need18=(p,x,d,m)=>{let a=-.5,b=1.5;for(let i=0;i<50;i++){const g=(a+b)/2,q
 const fback=x=>!x[2]||x[4]/x[2]>2;
 const fband=(e,x)=>{if(!(e>0))return[null,null];if(!fback(x))return[e*x[2],e*x[4]];const mid=x[3]?Math.min(18,x[3]):18;return[.10,.18].map(g=>{const q=(1+g)/1.1;let v=e*mid*q**10;for(let k=1;k<11;k++)v+=x[5]*q**k;return v})};
 const fv1=(p,e,x,k)=>{const mid=x[3];if(!(e>0)||need18(p,e,x[5],mid?Math.min(18,mid):18)>.18)return'偏贵';if(fback(x)&&k==='B')return'看不清';const[lo,hi]=fband(e,x);return p<lo?'便宜':p>hi?'偏贵':'中间'};
-const fcV=(t,p,x,k)=>{const e=FC.c[t].eps,v=fv1(p,e[1],x,k);let cut=0,to='';if(v==='便宜'||v==='中间')for(cut=1;cut<95;cut++){to=fv1(p,e[1]*(1-cut/100),x,k);if(to!==v)break}const[lo,hi]=p/e[1]>100||fback(x)&&k==='B'?[null,null]:fband(e[1],x);return{v,low:fv1(p,e[0],x,k),cut,to,lo,hi,pe:e[1]>0?p/e[1]:null,back:fback(x)}};
+const fcV=(e,p,x,k)=>{const v=fv1(p,e[1],x,k);let cut=0,to='';if(v==='便宜'||v==='中间')for(cut=1;cut<95;cut++){to=fv1(p,e[1]*(1-cut/100),x,k);if(to!==v)break}const[lo,hi]=p/e[1]>100||fback(x)&&k==='B'?[null,null]:fband(e[1],x);return{v,low:fv1(p,e[0],x,k),cut,to,lo,hi,pe:e[1]>0?p/e[1]:null,back:fback(x)}};
 // 新财报、拆股或股价跳变之后，旧预测不能再用
 const fcOld=(t,x)=>{const f=FC.c[t];return !f.end.includes(x.end)||f.until&&x.date>f.until||x.p<f.p*.6||x.p>f.p*1.6};
+// 本站模型用在 2023 年以后记录上的误差中位数，按行业
+const MERR={"互联网":0.23,"传媒娱乐":0.26,"保险":0.154,"公用事业":0.126,"化工材料":0.208,"医疗":0.163,"医药":0.325,"商业服务":0.09,"工业设备":0.143,"房地产":0.275,"房地产信托":0.221,"支付":0.132,"新能源":0.471,"汽车":0.262,"消费品":0.184,"物流运输":0.202,"电信":0.202,"科技硬件":0.223,"能源":0.375,"航空军工":0.167,"航空旅游":0.228,"芯片":0.31,"软件":0.187,"金融服务":0.157,"钢铁有色":0.367,"银行":0.151,"零售":0.118,"食品饮料":0.155,"餐饮":0.116};
