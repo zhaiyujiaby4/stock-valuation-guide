@@ -5,6 +5,7 @@
 [打开网站](https://zhaiyujiaby4.github.io/stock-valuation-guide/)
 
 - `index.html`：网页，右上角切换中文和英文。整个文件夹下载后，双击也能打开
+- `forecast.html`、`forecast.js`：10 家重点公司的未来一年盈利预测，人工做的，不会自动更新。公司出新财报后网页会自动标成“待更新”
 - `companies.csv`：公司名单。想加公司，就加一行代码、中文名、英文名和行业，运行一次更新程序
 - `update.py`：更新程序，只需要 Python，运行 `python update.py`
 - `data/latest.csv`：最新一次计算。`data/history.csv`：每个财报季的历史记录

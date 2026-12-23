@@ -54,11 +54,13 @@ html[lang=en] body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,s
 <div class="find" role="search"><div><form class="box" id="form"><input id="q" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list"><button data-en="Search">搜索</button></form><ul id="sug" role="listbox" hidden></ul></div></div>
 <main>
 
+<p style="margin:22px 0 0" data-en="New: <a href='forecast.html?lang=en'>next-year earnings forecasts and forward P/E for 10 major companies</a>">新增：<a href="forecast.html?lang=zh">10 家重点公司的未来一年盈利预测和前瞻市盈率</a></p>
 <div class="pick" id="pick"></div>
 <div class="panel">
 <div class="verdict" aria-live="polite"><span id="name" class="mut"></span><strong id="vt"></strong><span id="vd"></span></div>
 <div id="stats" class="stats"></div>
 <div id="note"></div>
+<div id="fc"></div>
 <h3 id="mt"></h3><p id="mw" class="mut"></p>
 <div class="scroll"><table class="two"><thead id="twoh"></thead><tbody id="two"></tbody></table></div>
 <h3 data-en="Four measures, side by side">四把尺子一起看</h3>
@@ -125,6 +127,7 @@ html[lang=en] body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,s
 </footer>
 <script>let DB;const HIS={},SEA={};</script>
 <script src="data/now.js"></script>
+<script src="forecast.js"></script>
 <script>
 const K=[...DB.cols,'items','rul','yoy','cap'];
 const O=a=>Object.fromEntries(K.map((k,i)=>[k,a[i]]));
@@ -174,6 +177,13 @@ function hist(t){
   $('hm').hidden=allHist||h.length<=8;$('hm').textContent=T(`看全部 ${h.length} 条`,`Show all ${h.length}`);
  }).catch(()=>{if(cur===t){$('chart').innerHTML=fail();$('hist').tBodies[0].innerHTML='';$('hm').hidden=true}});
 }
+// 重点公司的未来一年预测，数字在 forecast.js
+function fcast(t,x){
+ const f=typeof FC==='undefined'?null:FC.c[t];if(!f)return'';const a=`<a href="forecast.html?lang=${L}#${t}">${T('看假设和依据','See the assumptions')}</a>`,e=f.eps;
+ if(fcOld(t,x))return`<p class="note">${T('<strong>未来一年预测：</strong>待更新。','<strong>Next-year forecast:</strong> update due.')} ${a}</p>`;
+ const w=e[0]<=0||x.p/e[1]>100?T('利润太薄，市盈率参考意义不大','profits are too thin for the P/E to mean much'):T(`前瞻市盈率 <strong>${(x.p/e[1]).toFixed(1)} 倍</strong>（${(x.p/e[2]).toFixed(1)}–${(x.p/e[0]).toFixed(1)}）`,`forward P/E <strong>${(x.p/e[1]).toFixed(1)}x</strong> (${(x.p/e[2]).toFixed(1)}–${(x.p/e[0]).toFixed(1)})`);
+ return`<p class="note">${T(`<strong>未来一年预测（本站预测）：</strong>每股盈利 <strong>${m(e[1])}</strong>（${m(e[0])} 到 ${m(e[2])}），${w}。`,`<strong>Next-year forecast (our own):</strong> earnings per share <strong>${m(e[1])}</strong> (${m(e[0])} to ${m(e[2])}); ${w}.`)} ${a}</p>`;
+}
 function show(t){cur=t;const x=byT[t],[,,g,ann,hand]=DB.co[t],k=KIND[x.k],kk=kn(x.k);
  document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
  $('name').textContent=T(`${nm(t)}（${t}）· ${W(g)} · 按${kk}看`,`${nm(t)} · ${t} · ${W(g)} · Judged by ${kk}`);
@@ -189,6 +199,7 @@ function show(t){cur=t;const x=byT[t],[,,g,ann,hand]=DB.co[t],k=KIND[x.k],kk=kn(
   const li=it.map((v,i)=>Math.abs(v)<.0005?'':T(`${nmz[i][v>0?0:1]} ${big(v)}`,`${nmz[i][v>0?2:3]} of ${big(v)}`)).filter(Boolean);
   N.push(T(`最近一年的盈利里有一次性项目：${li.join('，')}。盈利那一列已经剔除。`,`Earnings for the past year include one-time items: ${li.join(', ')}. The “excluding” earnings leave them out.`)+(hand?'':T('（程序自动识别，没有逐家核对）',' (Found automatically, not checked by hand.)')));}
  $('note').innerHTML=N.map(n=>`<p class="note">${n}</p>`).join('');
+ $('fc').innerHTML=fcast(t,x);
  $('mt').textContent=T(`主尺子：${kk}`,`Main measure: ${kk}`);$('mw').textContent=T(...k.w);
  const two=x.k==='E'||x.k==='B'&&(x.rx!==x.cx),hd=x.k==='E'?[T('不剔除<br><span class="mut">账面盈利</span>','As reported<br><span class="mut">Includes everything</span>'),T('剔除一次性损益<br><span class="mut">更接近生意本身</span>','Excluding one-time items<br><span class="mut">Closer to the business itself</span>')]:[T('账面净资产<br><span class="mut">财报上的数</span>','Book value<br><span class="mut">As reported</span>'),T('有形净资产<br><span class="mut">去掉商誉和无形资产，更保守</span>','Tangible book value<br><span class="mut">Without goodwill and intangibles, stricter</span>')];
  $('twoh').innerHTML=`<tr><th></th>${two?hd.map(h=>`<th>${h}</th>`).join(''):`<th>${T('现在','Now')}</th>`}</tr>`;
