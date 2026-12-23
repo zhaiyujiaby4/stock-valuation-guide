@@ -34,97 +34,110 @@ svg{display:block;width:100%;height:auto;margin-top:8px}
 .key{display:flex;gap:20px;flex-wrap:wrap;font-size:15px;color:var(--mut)}.key i{display:inline-block;width:22px;height:12px;margin-right:6px;vertical-align:-1px}
 ul,ol{padding-left:1.3em}li{margin-bottom:8px}
 footer{padding:44px 20px 60px;color:var(--mut);font-size:15px}
+html[lang=en] body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;line-height:1.65}
+.lang{display:flex;justify-content:flex-end;margin:-28px 0 20px}.lang button{font:inherit;font-size:15px;line-height:1.4;padding:7px 14px;border:1px solid #8fa0a8;background:none;color:#fff;cursor:pointer}
+.lang button:first-child{border-radius:6px 0 0 6px}.lang button:last-child{border-radius:0 6px 6px 0;border-left:0}.lang button[aria-pressed=true]{background:#fff;color:var(--ink)}
 @media(max-width:640px){.shop{grid-template-columns:1fr}.shop div+div{border-left:0;border-top:1px solid var(--line);padding-left:0}.panel{padding:18px}.two{font-size:15px}.two th{white-space:normal}.two td,.two th{padding-right:8px}}
 </style>
 </head>
 <body>
-<header><div><h1>这只股票贵不贵？</h1><p>63 家美国大公司，每周自动更新。把“靠生意赚的钱”和“一次性的投资收益”分开算，再跟它自己的过去比。</p></div></header>
+<header><div><div class="lang" id="lang" role="group" aria-label="语言 / Language"><button data-l="zh" lang="zh-CN">中文</button><button data-l="en" lang="en">English</button></div><h1 data-en="Is this stock expensive?">这只股票贵不贵？</h1><p data-en="63 large US companies, updated every week. We separate what the business earns from one-time investment gains, then compare each stock with its own past.">63 家美国大公司，每周自动更新。把“靠生意赚的钱”和“一次性的投资收益”分开算，再跟它自己的过去比。</p></div></header>
 <main>
 
-<h2>先把股票想成一家小店</h2>
+<h2 data-en="Think of a stock as a small shop">先把股票想成一家小店</h2>
 <div class="shop">
-<div><b>10 万</b>小店一年赚的钱。换成股票，叫<strong>每股盈利</strong>。</div>
-<div><b>200 万</b>老板开的价。换成股票，就是<strong>股价</strong>。</div>
-<div><b>20 倍</b>200 ÷ 10。盈利不变，要 20 年回本。这个倍数叫<strong>市盈率</strong>。</div>
+<div data-en="<b>$100,000</b>What the shop earns in a year. For a stock, this is <strong>earnings per share (EPS)</strong>."><b>10 万</b>小店一年赚的钱。换成股票，叫<strong>每股盈利</strong>。</div>
+<div data-en="<b>$2 million</b>What the owner asks for the shop. For a stock, this is the <strong>share price</strong>."><b>200 万</b>老板开的价。换成股票，就是<strong>股价</strong>。</div>
+<div data-en="<b>20x</b>$2 million ÷ $100,000. If earnings stay flat, you need 20 years to get your money back. This multiple is the <strong>P/E ratio</strong>."><b>20 倍</b>200 ÷ 10。盈利不变，要 20 年回本。这个倍数叫<strong>市盈率</strong>。</div>
 </div>
-<p style="margin-top:18px">如果老板今年卖掉一幅画，多赚了 10 万，账上就是一年赚 20 万，市盈率变成 10 倍。店看起来便宜了一半，但明年没有画可卖。所以要把“卖画的钱”剔除，再算一次。</p>
+<p style="margin-top:18px" data-en="Say the owner sold a painting this year and made an extra $100,000. The books now show $200,000, and the P/E drops to 10x. The shop looks half as expensive, but there is no painting to sell next year. So we take the painting money out and do the math again.">如果老板今年卖掉一幅画，多赚了 10 万，账上就是一年赚 20 万，市盈率变成 10 倍。店看起来便宜了一半，但明年没有画可卖。所以要把“卖画的钱”剔除，再算一次。</p>
 
-<h2>选一只股票</h2>
-<p class="mut">股价截至 <span id="date"></span> 收盘。盈利是最近四个季度的合计。</p>
+<h2 data-en="Pick a stock">选一只股票</h2>
+<p class="mut" data-en="Prices as of the close on <span id='date'></span>. Earnings are the total of the last four quarters.">股价截至 <span id="date"></span> 收盘。盈利是最近四个季度的合计。</p>
 <div class="pick" id="pick"></div>
 <div class="panel">
 <div class="verdict" aria-live="polite"><span id="name" class="mut"></span><strong id="vt"></strong><span id="vd"></span></div>
 <div id="note"></div>
-<div class="scroll"><table class="two" style="margin-top:14px"><thead><tr><th></th><th>不剔除<br><span class="mut">账面盈利</span></th><th>剔除一次性损益<br><span class="mut">更接近生意本身</span></th></tr></thead><tbody id="two"></tbody></table></div>
-<h3>每个财报季的股价和合理区间</h3>
-<div class="key"><span><i style="background:#bfdcd9"></i>合理区间（剔除后）</span><span><i style="background:var(--ink);height:3px;vertical-align:4px"></i>公布财报后的股价</span></div>
+<div class="scroll"><table class="two" style="margin-top:14px"><thead><tr><th></th><th data-en="As reported<br><span class='mut'>Includes everything</span>">不剔除<br><span class="mut">账面盈利</span></th><th data-en="Excluding one-time items<br><span class='mut'>Closer to the business itself</span>">剔除一次性损益<br><span class="mut">更接近生意本身</span></th></tr></thead><tbody id="two"></tbody></table></div>
+<h3 data-en="Price and fair range by earnings season">每个财报季的股价和合理区间</h3>
+<div class="key"><span><i style="background:#bfdcd9"></i><span data-en="Fair range (excluding one-time items)">合理区间（剔除后）</span></span><span><i style="background:var(--ink);height:3px;vertical-align:4px"></i><span data-en="Price after earnings came out">公布财报后的股价</span></span></div>
 <div id="chart"></div>
-<h3>历史记录</h3>
-<div class="scroll"><table class="num" id="hist"><thead><tr><th>财报季</th><th>股价</th><th>盈利：不剔除</th><th>盈利：剔除</th><th>合理区间（剔除）</th><th>当时结论</th><th>之后一年比大盘</th></tr></thead><tbody></tbody></table></div>
+<h3 data-en="History">历史记录</h3>
+<div class="scroll"><table class="num" id="hist"><thead><tr><th data-en="Season">财报季</th><th data-en="Price">股价</th><th data-en="EPS: reported">盈利：不剔除</th><th data-en="EPS: excluding">盈利：剔除</th><th data-en="Fair range">合理区间（剔除）</th><th data-en="Verdict then">当时结论</th><th data-en="Next year vs. market">之后一年比大盘</th></tr></thead><tbody></tbody></table></div>
 </div>
 
-<h2>全部公司</h2>
-<div class="pick"><label>财报季 <select id="fs"></select></label><label>行业 <select id="fi"></select></label><label>结论 <select id="fv"><option value="">全部</option><option>便宜</option><option>中间</option><option>偏贵</option><option>看不清</option></select></label><span id="cnt" class="mut"></span></div>
-<div class="scroll"><table class="num" id="all"><thead><tr><th>公司</th><th>股价</th><th>市盈率：不剔除</th><th>市盈率：剔除</th><th>合理区间（剔除）</th><th>要求每年增长</th><th>结论</th></tr></thead><tbody></tbody></table></div>
-<p style="margin-top:14px"><a href="data/latest.csv" download>下载最新数据</a>　<a href="data/history.csv" download>下载全部历史数据</a></p>
+<h2 data-en="All companies">全部公司</h2>
+<div class="pick"><label><span data-en="Season">财报季</span> <select id="fs"></select></label><label><span data-en="Industry">行业</span> <select id="fi"></select></label><label><span data-en="Verdict">结论</span> <select id="fv"></select></label><span id="cnt" class="mut"></span></div>
+<div class="scroll"><table class="num" id="all"><thead><tr><th data-en="Company">公司</th><th data-en="Price">股价</th><th data-en="P/E: reported">市盈率：不剔除</th><th data-en="P/E: excluding">市盈率：剔除</th><th data-en="Fair range">合理区间（剔除）</th><th data-en="Growth needed">要求每年增长</th><th data-en="Verdict">结论</th></tr></thead><tbody></tbody></table></div>
+<p style="margin-top:14px"><a href="data/latest.csv" data-csv="latest" data-en="Download latest data" download>下载最新数据</a>　<a href="data/history.csv" data-csv="history" data-en="Download full history" download>下载全部历史数据</a></p>
 
-<h2>结论怎么来的</h2>
+<h2 data-en="How we reach a verdict">结论怎么来的</h2>
 <ol>
-<li><strong>剔除一次性损益。</strong>从盈利里减去持股涨跌、出售股权或业务的损益，按 21% 的税率折算。亏的也会加回来。公司没有单独披露，或金额很小，两列就一样。</li>
-<li><strong>体检。</strong>最近一年或 5 年内有过亏损、历史不到 3 年、5 年里市盈率忽高忽低、盈利突然超过 5 年平均的 3 倍，都写“看不清”，不硬给区间。</li>
-<li><strong>跟自己比。</strong>把过去 5 年每天的市盈率排队，取中间那一半。乘上现在的盈利，就是合理区间。</li>
-<li><strong>反过来问。</strong>想每年赚 10%，而且 10 年后市盈率不超过 18 倍，盈利每年要长多少？超过 18% 就算要求很高。</li>
+<li data-en="<strong>Take out one-time items.</strong> We remove gains and losses on stock holdings and on sales of stakes or businesses, after tax at 21%. Losses are added back too. If a company does not report them separately, or they are small, the two columns match."><strong>剔除一次性损益。</strong>从盈利里减去持股涨跌、出售股权或业务的损益，按 21% 的税率折算。亏的也会加回来。公司没有单独披露，或金额很小，两列就一样。</li>
+<li data-en="<strong>Health check.</strong> We write “Unclear” and give no range if there was a loss in the past year or the past 5 years, less than 3 years of history, a P/E that swung widely over 5 years, or earnings that jumped above 3 times their 5-year average."><strong>体检。</strong>最近一年或 5 年内有过亏损、历史不到 3 年、5 年里市盈率忽高忽低、盈利突然超过 5 年平均的 3 倍，都写“看不清”，不硬给区间。</li>
+<li data-en="<strong>Compare with its own past.</strong> We line up the daily P/E ratios of the past 5 years and keep the middle half. Multiplied by current earnings, that gives the fair range."><strong>跟自己比。</strong>把过去 5 年每天的市盈率排队，取中间那一半。乘上现在的盈利，就是合理区间。</li>
+<li data-en="<strong>Ask it backwards.</strong> To earn 10% a year, with a P/E of no more than 18x ten years from now, how fast must earnings grow? Above 18% a year counts as very demanding."><strong>反过来问。</strong>想每年赚 10%，而且 10 年后市盈率不超过 18 倍，盈利每年要长多少？超过 18% 就算要求很高。</li>
 </ol>
-<p><strong class="tg">便宜</strong>：低于合理区间，要求的增长也不高。<strong class="tr">偏贵</strong>：高于合理区间，或要求的增长超过 18%。其余是<strong class="ty">中间</strong>。</p>
+<p data-en="<strong class='tg'>Cheap</strong>: below the fair range, and the growth needed is not high. <strong class='tr'>Expensive</strong>: above the fair range, or the growth needed is above 18%. Everything else is <strong class='ty'>Fair</strong>."><strong class="tg">便宜</strong>：低于合理区间，要求的增长也不高。<strong class="tr">偏贵</strong>：高于合理区间，或要求的增长超过 18%。其余是<strong class="ty">中间</strong>。</p>
 
-<h2>这套方法准不准？</h2>
-<p><strong>它不能用来预测股价。</strong>我们按每个财报季当时已经公布的数字，回算了 <span id="total"></span> 条记录，再看之后一年有没有跑赢标普 500 基金（SPY）：</p>
-<div class="scroll"><table class="num" id="score"><thead><tr><th>当时结论</th><th>记录数</th><th>之后一年比大盘（中位数）</th><th>跑赢大盘的比例</th></tr></thead><tbody></tbody></table></div>
-<p style="margin-top:14px">“便宜”的后来并没有比“偏贵”的涨得更好。便宜常常有原因，好公司也常常一直贵。所以这里的结论只说明<strong>现在的价格比它自己的过去高还是低</strong>，不是买卖信号。</p>
-<p class="mut">这份成绩单还偏乐观：63 家是今天仍然很大的公司，倒下的没有算进来。相邻财报季的记录也互相重叠。2026 年 12 月以前的记录是事后回算的，不是当时发布的。</p>
+<h2 data-en="How accurate is this?">这套方法准不准？</h2>
+<p data-en="<strong>It cannot predict stock prices.</strong> We recalculated <span id='total'></span> records using only the numbers already public in each earnings season, then checked whether the stock beat an S&amp;P 500 fund (SPY) over the next year:"><strong>它不能用来预测股价。</strong>我们按每个财报季当时已经公布的数字，回算了 <span id="total"></span> 条记录，再看之后一年有没有跑赢标普 500 基金（SPY）：</p>
+<div class="scroll"><table class="num" id="score"><thead><tr><th data-en="Verdict then">当时结论</th><th data-en="Records">记录数</th><th data-en="Next year vs. market (median)">之后一年比大盘（中位数）</th><th data-en="Share that beat the market">跑赢大盘的比例</th></tr></thead><tbody></tbody></table></div>
+<p style="margin-top:14px" data-en="Stocks marked “Cheap” did not go on to do better than those marked “Expensive”. Cheap stocks often have a reason to be cheap, and good companies often stay expensive. A verdict here only tells you <strong>whether today’s price is high or low compared with the stock’s own past</strong>. It is not a signal to buy or sell.">“便宜”的后来并没有比“偏贵”的涨得更好。便宜常常有原因，好公司也常常一直贵。所以这里的结论只说明<strong>现在的价格比它自己的过去高还是低</strong>，不是买卖信号。</p>
+<p class="mut" data-en="Even this scorecard is on the generous side: these 63 companies are the ones that are still large today, and those that failed are not counted. Records from neighboring seasons also overlap. Records before December 2026 were calculated afterwards, not published at the time.">这份成绩单还偏乐观：63 家是今天仍然很大的公司，倒下的没有算进来。相邻财报季的记录也互相重叠。2026 年 12 月以前的记录是事后回算的，不是当时发布的。</p>
 
-<h2>用的时候注意</h2>
+<h2 data-en="Before you use it">用的时候注意</h2>
 <ul>
-<li><strong>银行</strong>更适合看净资产，市盈率只作参考。</li>
-<li><strong>芯片、能源</strong>赚钱有周期，赚得最多时市盈率最低，那时未必便宜。</li>
-<li><strong>剔除项不是全部。</strong>裁员费、资产减值、收购费用和税务一次性项目没有剔除，因为各家口径不同。强生、辉瑞、默沙东这类公司要另看财报。</li>
-<li><strong>亚马逊、微软、AMD、ServiceNow</strong>没有单独列投资损益，这里用“其他收支”代替，会夹带少量别的项目。</li>
+<li data-en="<strong>Banks</strong> are better judged by book value. Treat their P/E as a rough guide."><strong>银行</strong>更适合看净资产，市盈率只作参考。</li>
+<li data-en="<strong>Chip and energy</strong> profits move in cycles. The P/E is lowest when profits peak, and that may not be a cheap moment."><strong>芯片、能源</strong>赚钱有周期，赚得最多时市盈率最低，那时未必便宜。</li>
+<li data-en="<strong>Not every one-time item is removed.</strong> Layoff costs, write-downs, acquisition costs and one-time tax items stay in, because companies define them differently. For companies like Johnson &amp; Johnson, Pfizer and Merck, check the earnings report as well."><strong>剔除项不是全部。</strong>裁员费、资产减值、收购费用和税务一次性项目没有剔除，因为各家口径不同。强生、辉瑞、默沙东这类公司要另看财报。</li>
+<li data-en="<strong>Amazon, Microsoft, AMD and ServiceNow</strong> do not list investment gains separately. We use “other income and expense” instead, which includes small amounts of other items."><strong>亚马逊、微软、AMD、ServiceNow</strong>没有单独列投资损益，这里用“其他收支”代替，会夹带少量别的项目。</li>
 </ul>
 </main>
 <footer>
-<p>© 2026 zhaiyujiaby4，保留所有权利。本站的文字、代码、版式和整理后的数据库未经允许不得转载或商用。</p>
-<p>原始数字来自各公司向美国证监会提交的公开财报和公开市场股价。只用于学习，不是投资建议。数据可能有误，决定前请核对公司财报。</p>
+<p data-en="© 2026 zhaiyujiaby4. All rights reserved. The text, code, layout and compiled database on this site may not be republished or used commercially without permission.">© 2026 zhaiyujiaby4，保留所有权利。本站的文字、代码、版式和整理后的数据库未经允许不得转载或商用。</p>
+<p data-en="Original figures come from public company filings with the US Securities and Exchange Commission and from public market prices. For learning only, not investment advice. The data may contain errors, so check the company’s own report before you decide.">原始数字来自各公司向美国证监会提交的公开财报和公开市场股价。只用于学习，不是投资建议。数据可能有误，决定前请核对公司财报。</p>
 </footer>
 <script>
 const DB=/*DATA*/null;
 const K=['t','s','end','filed','date','p','inv','invq','re','rpe','rlo','rhi','rn','rv','ce','cpe','clo','chi','cn','cv','why','yoy','x6','x12'];
 const O=a=>Object.fromEntries(K.map((k,i)=>[k,a[i]]));
 const NOW=DB.now.map(O),HIS=DB.hist.map(O),$=id=>document.getElementById(id);
+let L='zh';const T=(z,e)=>L==='en'?e:z;
+// 英文对照。新增公司、行业或原因时在这里补；没补的会显示代码或中文原文
+const EN={便宜:'Cheap',中间:'Fair',偏贵:'Expensive',看不清:'Unclear',
+科技:'Tech',芯片:'Chips',消费:'Consumer',汽车:'Autos',软件:'Software',媒体:'Media',零售:'Retail',餐饮:'Restaurants',饮料:'Beverages',日用品:'Household goods',医药:'Health care',金融:'Finance',支付:'Payments',能源:'Energy',工业:'Industrials',电信:'Telecom',
+最近一年亏损:'it lost money in the past year','过去 5 年里亏损过':'it lost money at some point in the past 5 years','历史数据不到 3 年':'it has less than 3 years of history',市盈率忽高忽低:'its P/E has swung widely',盈利突然暴增:'its earnings suddenly jumped'};
+const CO={AAPL:'Apple',MSFT:'Microsoft',NVDA:'Nvidia',GOOGL:'Google',META:'Meta',AMZN:'Amazon',AVGO:'Broadcom',TSLA:'Tesla',ORCL:'Oracle',CRM:'Salesforce',ADBE:'Adobe',AMD:'AMD',INTC:'Intel',QCOM:'Qualcomm',TXN:'Texas Instruments',MU:'Micron',AMAT:'Applied Materials',LRCX:'Lam Research',NOW:'ServiceNow',NFLX:'Netflix',CSCO:'Cisco',IBM:'IBM',PLTR:'Palantir',UBER:'Uber',INTU:'Intuit',COST:'Costco',WMT:'Walmart',HD:'Home Depot',MCD:"McDonald's",NKE:'Nike',SBUX:'Starbucks',KO:'Coca-Cola',PEP:'PepsiCo',PG:'Procter & Gamble',DIS:'Disney',LOW:"Lowe's",TGT:'Target',BKNG:'Booking',LLY:'Eli Lilly',JNJ:'Johnson & Johnson',UNH:'UnitedHealth',ABBV:'AbbVie',MRK:'Merck',PFE:'Pfizer',TMO:'Thermo Fisher',ABT:'Abbott',AMGN:'Amgen',JPM:'JPMorgan Chase',BAC:'Bank of America',MA:'Mastercard',AXP:'American Express',GS:'Goldman Sachs',CVX:'Chevron',COP:'ConocoPhillips',CAT:'Caterpillar',UPS:'UPS',BA:'Boeing',LMT:'Lockheed Martin',DE:'Deere',RTX:'RTX',UNP:'Union Pacific',T:'AT&T',VZ:'Verizon'};
+const W=z=>T(z,EN[z]||z);
 const m=x=>x==null?'—':(x<0?'−$':'$')+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:Math.abs(x)<100?2:0,maximumFractionDigits:Math.abs(x)<100?2:0});
-const pc=x=>x==null?'—':(x<0?'−':'')+Math.abs(x*100).toFixed(1)+'%',pe=x=>x==null?'亏损':x.toFixed(1)+' 倍',rg=(a,b)=>a==null?'不给':m(a)+' – '+m(b);
-const C={便宜:'g',中间:'y',偏贵:'r',看不清:'n'},V=v=>`<strong class="t${C[v]}">${v}</strong>`;
-const sg=x=>x==null?'还没到一年':(x>0?'多涨 ':x<0?'少涨 ':'')+Math.abs(x).toFixed(1)+' 点',nm=t=>DB.names[t][0];
-const S=s=>s.replace('Q',' 年 ')+' 季度';
+const pc=x=>x==null?'—':(x<0?'−':'')+Math.abs(x*100).toFixed(1)+'%',pe=x=>x==null?T('亏损','Loss'):x.toFixed(1)+T(' 倍','x'),rg=(a,b)=>a==null?T('不给','Not given'):m(a)+' – '+m(b);
+const C={便宜:'g',中间:'y',偏贵:'r',看不清:'n'},V=v=>`<strong class="t${C[v]}">${W(v)}</strong>`;
+const sg=x=>x==null?T('还没到一年','Not a year yet'):L==='en'?(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(1)+' pts':(x>0?'多涨 ':x<0?'少涨 ':'')+Math.abs(x).toFixed(1)+' 点',nm=t=>T(DB.names[t][0],CO[t]||t);
+const S=s=>T(s.replace('Q',' 年 ')+' 季度',s.replace(/(.+)(Q.)/,'$2 $1'));
 const TOP=['GOOGL','AMZN','MSFT','AAPL','NVDA','META','NFLX','TSLA'];
 function chart(h){
- const sm=innerWidth<640;h=h.slice(sm?-16:-24);const W=sm?420:960,H=300,L=62,B=34,vals=h.flatMap(x=>[x.p,x.clo,x.chi]).filter(x=>x!=null),M=Math.max(...vals)*1.06;
- const X=i=>L+(W-L-14)*(h.length>1?i/(h.length-1):0),Y=v=>10+(H-B-10)*(1-v/M);let o='';
- for(let k=0;k<=4;k++){const v=M*k/4;o+=`<line x1="${L}" x2="${W-14}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e4e6e2"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end">$${v&&v<20?v.toFixed(1):Math.round(v).toLocaleString('en-US')}</text>`}
+ const sm=innerWidth<640;h=h.slice(sm?-16:-24);const CW=sm?420:960,H=300,PL=62,B=34,vals=h.flatMap(x=>[x.p,x.clo,x.chi]).filter(x=>x!=null),M=Math.max(...vals)*1.06;
+ const X=i=>PL+(CW-PL-14)*(h.length>1?i/(h.length-1):0),Y=v=>10+(H-B-10)*(1-v/M);let o='';
+ for(let k=0;k<=4;k++){const v=M*k/4;o+=`<line x1="${PL}" x2="${CW-14}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e4e6e2"/><text x="${PL-8}" y="${Y(v)+5}" text-anchor="end">$${v&&v<20?v.toFixed(1):Math.round(v).toLocaleString('en-US')}</text>`}
  let run=[];const flush=()=>{if(run.length>1)o+=`<path fill="#bfdcd9" d="M${run.map(i=>X(i)+' '+Y(h[i].chi)).join('L')}L${run.slice().reverse().map(i=>X(i)+' '+Y(h[i].clo)).join('L')}Z"/>`;else if(run.length)o+=`<rect fill="#bfdcd9" x="${X(run[0])-5}" width="10" y="${Y(h[run[0]].chi)}" height="${Y(h[run[0]].clo)-Y(h[run[0]].chi)}"/>`;run=[]};
  h.forEach((x,i)=>x.clo==null?flush():run.push(i));flush();
  o+=`<path fill="none" stroke="#172c3b" stroke-width="3" d="M${h.map((x,i)=>X(i)+' '+Y(x.p)).join('L')}"/>`;
- h.forEach((x,i)=>{o+=`<circle cx="${X(i)}" cy="${Y(x.p)}" r="4" fill="#172c3b"><title>${S(x.s)}：股价 ${m(x.p)}，合理区间 ${rg(x.clo,x.chi)}</title></circle>`;if(x.s.endsWith("Q4")||h.length<6)o+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${x.s}</text>`});
- return`<svg viewBox="0 0 ${W} ${H}" font-size="15" fill="#5b6870" role="img" aria-label="股价和合理区间走势">${o}</svg>`+(h.some(x=>x.clo!=null)?'':'<p class="mut">这几年都没通过体检，所以没有画区间。</p>');
+ h.forEach((x,i)=>{o+=`<circle cx="${X(i)}" cy="${Y(x.p)}" r="4" fill="#172c3b"><title>${T(`${S(x.s)}：股价 ${m(x.p)}，合理区间 ${rg(x.clo,x.chi)}`,`${S(x.s)}: price ${m(x.p)}, fair range ${rg(x.clo,x.chi)}`)}</title></circle>`;if(x.s.endsWith("Q4")||h.length<6)o+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${x.s}</text>`});
+ return`<svg viewBox="0 0 ${CW} ${H}" font-size="15" fill="#5b6870" role="img" aria-label="${T('股价和合理区间走势','Price and fair range over time')}">${o}</svg>`+(h.some(x=>x.clo!=null)?'':`<p class="mut">${T('这几年都没通过体检，所以没有画区间。','It did not pass the health check in these years, so no range is drawn.')}</p>`);
 }
-function show(t){
+let cur='GOOGL';
+function show(t){cur=t;
  const x=NOW.find(a=>a.t===t),h=HIS.filter(a=>a.t===t);$('sel').value=t;
  document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
- $('name').textContent=`${nm(t)}（${t}）· 股价 ${m(x.p)} · 财报截至 ${x.end}`;
- $('vt').textContent={便宜:'比自己的过去便宜',中间:'不便宜也不贵',偏贵:'偏贵',看不清:'看不清，先别下结论'}[x.cv];$('vt').className='t'+C[x.cv];
- $('vd').textContent=x.cv==='看不清'?`原因：${x.why}。这时市盈率靠不住。`:x.cv==='便宜'?'便宜常常有原因，先查清楚为什么跌。':x.cv==='偏贵'?(x.p>x.chi?'股价已经高过自己的合理区间。':'股价还在区间里，但要求很高的增长。'):'股价在自己的合理区间附近，看不出明显便宜。';
+ $('name').textContent=T(`${nm(t)}（${t}）· 股价 ${m(x.p)} · 财报截至 ${x.end}`,`${nm(t)} · ${t} · Price ${m(x.p)} · Earnings through ${x.end}`);
+ $('vt').textContent=T({便宜:'比自己的过去便宜',中间:'不便宜也不贵',偏贵:'偏贵',看不清:'看不清，先别下结论'},{便宜:'Cheap compared with its own past',中间:'Neither cheap nor expensive',偏贵:'Expensive',看不清:'Unclear, so no verdict yet'})[x.cv];$('vt').className='t'+C[x.cv];
+ $('vd').textContent=x.cv==='看不清'?T(`原因：${x.why}。这时市盈率靠不住。`,`Reason: ${W(x.why)}. The P/E is not reliable here.`):x.cv==='便宜'?T('便宜常常有原因，先查清楚为什么跌。','Cheap stocks often have a reason. Find out why it fell first.'):x.cv==='偏贵'?(x.p>x.chi?T('股价已经高过自己的合理区间。','The price is above its own fair range.'):T('股价还没高过区间，但要求很高的增长。','The price is not above the range, but it needs very high growth.')):T('股价在自己的合理区间附近，看不出明显便宜。','The price is near its own fair range, with no clear bargain.');
  const big=x.re>0&&Math.abs(x.ce/x.re-1)>.05;
- $('note').innerHTML=x.inv?`<p class="note">最近一年有 <strong>${Math.abs(x.inv*10).toLocaleString('en-US',{maximumFractionDigits:0})} 亿美元</strong>税前一次性${x.inv>0?'收益':'损失'}。${big?`剔除后，每股盈利从 ${m(x.re)} 变成 ${m(x.ce)}。`:'对每股盈利影响不大。'}${x.rv!==x.cv?`结论也从“${x.rv}”变成“${x.cv}”。`:''}</p>`:'';
- const R=[['每股盈利',m(x.re),m(x.ce)],['市盈率',pe(x.rpe),pe(x.cpe)],['合理区间',rg(x.rlo,x.rhi),rg(x.clo,x.chi)],['现价要求每年增长',pc(x.rn),pc(x.cn)],['结论',V(x.rv),V(x.cv)]];
+ const bn=Math.abs(x.inv),amt=bn<1?`$${Math.round(bn*1000)} million`:`$${bn.toFixed(1)} billion`;
+ $('note').innerHTML=x.inv?T(`<p class="note">最近一年有 <strong>${Math.abs(x.inv*10).toLocaleString('en-US',{maximumFractionDigits:0})} 亿美元</strong>税前一次性${x.inv>0?'收益':'损失'}。${big?`剔除后，每股盈利从 ${m(x.re)} 变成 ${m(x.ce)}。`:'对每股盈利影响不大。'}${x.rv!==x.cv?`结论也从“${x.rv}”变成“${x.cv}”。`:''}</p>`,
+  `<p class="note">The past year includes a one-time pre-tax ${x.inv>0?'gain':'loss'} of <strong>${amt}</strong>. ${big?`Without it, EPS goes from ${m(x.re)} to ${m(x.ce)}. `:'It has little effect on EPS. '}${x.rv!==x.cv?`The verdict changes from “${W(x.rv)}” to “${W(x.cv)}”.`:''}</p>`):'';
+ const R=[[T('每股盈利','EPS'),m(x.re),m(x.ce)],[T('市盈率','P/E'),pe(x.rpe),pe(x.cpe)],[T('合理区间','Fair range'),rg(x.rlo,x.rhi),rg(x.clo,x.chi)],[T('现价要求每年增长','Growth needed per year'),pc(x.rn),pc(x.cn)],[T('结论','Verdict'),V(x.rv),V(x.cv)]];
  $('two').innerHTML=R.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
  $('chart').innerHTML=chart(h);
  $('hist').tBodies[0].innerHTML=h.slice(-12).reverse().map(a=>`<tr><td>${a.s}</td><td>${m(a.p)}</td><td>${m(a.re)}</td><td>${m(a.ce)}</td><td>${rg(a.clo,a.chi)}</td><td>${V(a.cv)}</td><td>${sg(a.x12)}</td></tr>`).join('');
@@ -132,18 +145,36 @@ function show(t){
 function list(){
  const s=$('fs').value,i=$('fi').value,v=$('fv').value,a=(s?HIS.filter(x=>x.s===s):NOW).filter(x=>(!i||DB.names[x.t][1]===i)&&(!v||x.cv===v));
  const ord=t=>{const k=TOP.indexOf(t);return k<0?99:k};a.sort((p,q)=>ord(p.t)-ord(q.t));
- $('cnt').textContent=`共 ${a.length} 家`;
- $('all').tBodies[0].innerHTML=a.map(x=>`<tr><td><button class="link" data-t="${x.t}">${nm(x.t)}</button> <span class="mut">${x.t}</span></td><td>${m(x.p)}</td><td>${pe(x.rpe)}</td><td>${pe(x.cpe)}</td><td>${rg(x.clo,x.chi)}</td><td>${pc(x.cn)}</td><td>${V(x.cv)}${x.rv!==x.cv?` <span class="mut">不剔除：${x.rv}</span>`:''}</td></tr>`).join('');
+ $('cnt').textContent=T(`共 ${a.length} 家`,`${a.length} ${a.length===1?'company':'companies'}`);
+ $('all').tBodies[0].innerHTML=a.map(x=>`<tr><td><button class="link" data-t="${x.t}">${nm(x.t)}</button> <span class="mut">${x.t}</span></td><td>${m(x.p)}</td><td>${pe(x.rpe)}</td><td>${pe(x.cpe)}</td><td>${rg(x.clo,x.chi)}</td><td>${pc(x.cn)}</td><td>${V(x.cv)}${x.rv!==x.cv?` <span class="mut">${T('不剔除：','Reported: ')}${W(x.rv)}</span>`:''}</td></tr>`).join('');
 }
-$('date').textContent=DB.date;$('total').textContent=DB.total.toLocaleString('en-US');
-$('pick').innerHTML=TOP.map(t=>`<button data-t="${t}">${nm(t)}</button>`).join('')+`<select id="sel" aria-label="选择公司">${Object.keys(DB.names).map(t=>`<option value="${t}">${nm(t)} ${t}</option>`).join('')}</select>`;
-$('pick').onclick=e=>e.target.dataset.t&&show(e.target.dataset.t);$('sel').onchange=e=>show(e.target.value);
-$('fs').innerHTML='<option value="">最新</option>'+[...new Set(HIS.map(x=>x.s))].sort().reverse().map(s=>`<option>${s}</option>`).join('');
-$('fi').innerHTML='<option value="">全部</option>'+[...new Set(Object.values(DB.names).map(n=>n[1]))].map(s=>`<option>${s}</option>`).join('');
+const TXT=[...document.querySelectorAll('[data-en]')].map(e=>[e,e.innerHTML,e.dataset.en]);
+const META=document.querySelector('meta[name=description]'),META_ZH=META.content,TITLE_ZH=document.title;
+const opts=(id,a)=>{const v=$(id).value;$(id).innerHTML=a.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');$(id).value=v};
+function setLang(l){
+ L=l;document.documentElement.lang=T('zh-CN','en');document.title=T(TITLE_ZH,'Is this stock expensive? Earnings season valuation database');
+ META.content=T(META_ZH,'63 large US companies, updated every week. Valuations with and without one-time investment gains, side by side, in plain English.');
+ TXT.forEach(([e,z,n])=>e.innerHTML=T(z,n));
+ document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+ document.querySelectorAll('[data-csv]').forEach(a=>a.href=`data/${a.dataset.csv}${T('','_en')}.csv`);
+ $('date').textContent=DB.date;$('total').textContent=DB.total.toLocaleString('en-US');
+ $('pick').innerHTML=TOP.map(t=>`<button data-t="${t}">${nm(t)}</button>`).join('')+`<select id="sel" aria-label="${T('选择公司','Choose a company')}">${Object.keys(DB.names).map(t=>`<option value="${t}">${nm(t)} ${t}</option>`).join('')}</select>`;
+ $('sel').onchange=e=>show(e.target.value);
+ opts('fs',[['',T('最新','Latest')],...[...new Set(HIS.map(x=>x.s))].sort().reverse().map(s=>[s,s])]);
+ opts('fi',[['',T('全部','All')],...[...new Set(Object.values(DB.names).map(n=>n[1]))].map(s=>[s,W(s)])]);
+ opts('fv',[['',T('全部','All')],...Object.keys(C).map(s=>[s,W(s)])]);
+ $('score').tBodies[0].innerHTML=Object.entries(DB.score).map(([v,a])=>`<tr><td>${V(v)}</td><td>${a[0].toLocaleString('en-US')}</td><td>${sg(a[1])}</td><td>${a[2]}%</td></tr>`).join('');
+ show(cur);list();
+}
+$('pick').onclick=e=>e.target.dataset.t&&show(e.target.dataset.t);
+$('lang').onclick=e=>{const l=e.target.dataset.l;if(!l)return;setLang(l);try{localStorage.setItem('lang',l)}catch(_){}try{const u=new URL(location);u.searchParams.set('lang',l);history.replaceState(null,'',u)}catch(_){}};
 ['fs','fi','fv'].forEach(i=>$(i).onchange=list);
 $('all').onclick=e=>{if(e.target.dataset.t){show(e.target.dataset.t);document.querySelector('.panel').scrollIntoView({behavior:'smooth'})}};
-$('score').tBodies[0].innerHTML=Object.entries(DB.score).map(([v,a])=>`<tr><td>${V(v)}</td><td>${a[0].toLocaleString('en-US')}</td><td>${sg(a[1])}</td><td>${a[2]}%</td></tr>`).join('');
-show('GOOGL');list();
+// 先看网址里的 ?lang=，再看上次的选择，最后看浏览器语言
+let first=new URLSearchParams(location.search).get('lang');
+if(first!=='zh'&&first!=='en'){try{first=localStorage.getItem('lang')}catch(_){}}
+if(first!=='zh'&&first!=='en')first=/^zh/i.test(navigator.language||'zh')?'zh':'en';
+setLang(first);
 </script>
 </body>
 </html>

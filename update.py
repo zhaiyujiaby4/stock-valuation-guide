@@ -183,6 +183,12 @@ HEAD = ['代码', '财报季', '季末', '首次公布日', '定价日', '股价
         '盈利_不剔除', '市盈率_不剔除', '区间下限_不剔除', '区间上限_不剔除', '要求增长_不剔除', '结论_不剔除',
         '盈利_剔除', '市盈率_剔除', '区间下限_剔除', '区间上限_剔除', '要求增长_剔除', '结论_剔除', '看不清原因', '盈利同比_剔除', '后6个月比SPY', '后12个月比SPY']
 
+HEAD_EN = ['ticker', 'season', 'quarter_end', 'first_filed', 'price_date', 'price', 'one_time_items_past_year_pretax_usd_bn', 'one_time_items_this_quarter_pretax_usd_bn',
+           'eps_reported', 'pe_reported', 'range_low_reported', 'range_high_reported', 'growth_needed_reported', 'verdict_reported',
+           'eps_excluding', 'pe_excluding', 'range_low_excluding', 'range_high_excluding', 'growth_needed_excluding', 'verdict_excluding', 'unclear_reason', 'eps_yoy_excluding', 'next_6m_vs_spy', 'next_12m_vs_spy']
+EN = {'便宜': 'Cheap', '中间': 'Fair', '偏贵': 'Expensive', '看不清': 'Unclear', '最近一年亏损': 'Loss in the past year', '过去 5 年里亏损过': 'Loss in the past 5 years',
+      '历史数据不到 3 年': 'Less than 3 years of history', '市盈率忽高忽低': 'P/E swung widely', '盈利突然暴增': 'Earnings suddenly jumped'}
+
 def scorecard(hist):
     out = {}
     for v in ('便宜', '中间', '偏贵', '看不清'):
@@ -207,8 +213,9 @@ def main():
     if gap(max(r[4] for r in now), str(D.date.today())) > 7: raise SystemExit('股价日期太旧，停止更新')
     os.makedirs(os.path.join(HERE, 'data'), exist_ok=True)
     for name, rows in (('latest.csv', now), ('history.csv', hist)):
-        with open(os.path.join(HERE, 'data', name), 'w', newline='', encoding='utf-8-sig') as f:
-            w = csv.writer(f, lineterminator='\n'); w.writerow(HEAD); w.writerows(rows)
+        for nm, head, rs in ((name, HEAD, rows), (name.replace('.csv', '_en.csv'), HEAD_EN, [[EN.get(z, z) if isinstance(z, str) else z for z in r] for r in rows])):
+            with open(os.path.join(HERE, 'data', nm), 'w', newline='', encoding='utf-8-sig') as f:
+                w = csv.writer(f, lineterminator='\n'); w.writerow(head); w.writerows(rs)
     payload = dict(date=max(r[4] for r in now), names={t: STOCKS[t][:2] for t in STOCKS}, now=now, hist=[r for r in hist if r[1] >= '2016Q1'], score=scorecard(hist),
                    total=len(hist), first=hist[0][1], diff=sum(r[13] != r[19] for r in hist))
     tpl = open(os.path.join(HERE, 'template.html'), encoding='utf-8').read()
