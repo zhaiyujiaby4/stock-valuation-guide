@@ -32,7 +32,7 @@ footer{padding:44px 20px 60px;color:var(--mut);font-size:15px}.t td{white-space:
 <table class="t"><thead><tr><th data-en="Company">公司</th><th data-en="Price">股价</th><th data-en="Past year EPS">过去一年每股</th><th data-en="Cautious">保守</th><th data-en="Middle">中间</th><th data-en="Hopeful">乐观</th><th data-en="Forward P/E">前瞻市盈率</th><th data-en="On next year">按未来算</th><th data-en="On past year">按过去算</th></tr></thead><tbody id="sum"></tbody></table>
 <h3 data-en="Before you read the table">看表前先知道</h3>
 <ul>
-<li data-en="&lt;strong&gt;A low forward P/E does not mean cheap.&lt;/strong&gt; Profits at Micron and Nvidia are at a high point. A low multiple means the market doubts they will last."><strong>前瞻市盈率低，不等于便宜。</strong>美光和英伟达的利润正处在高位，倍数低说明市场担心利润保不住。</li>
+<li data-en="&lt;strong&gt;A low forward P/E does not mean cheap.&lt;/strong&gt; Profits at Micron and Nvidia are at a high point. If profits fall back, the multiple on the new earnings jumps."><strong>前瞻市盈率低，不等于便宜。</strong>美光和英伟达的利润正处在高位，如果利润回落，按新的盈利算，倍数马上会变高。</li>
 <li data-en="&lt;strong&gt;For banks, look at price to book first.&lt;/strong&gt; Profits at JPMorgan and Bank of America swing with bad loans, so treat the forward P/E as a side note. Their pages also show price to book and returns."><strong>银行先看市净率。</strong>摩根大通和美国银行的利润随坏账起伏，前瞻市盈率只作参考，它们的公司页里另外列了市净率和回报率。</li>
 <li data-en="&lt;strong&gt;“On next year” only holds if the forecast comes true.&lt;/strong&gt; If a company cuts its guidance, that verdict can change. Each company page shows how big a cut it takes. We show both and favor neither. “On past year” compares past-year figures with each stock’s own history, and for some companies uses cash flow or sales instead of the P/E."><strong>“按未来算”的前提是预测能兑现。</strong>公司一旦下调指引，这个结论就可能变，公司页里写明了下调多少会变。两种结果都列出，不分主次。“按过去算”比较的是过去一年的数字和历史区间，其中一些公司看的是现金流或营收，不看市盈率。</li>
 <li data-en="&lt;strong&gt;Investment gains and losses and known large one-time costs are left out,&lt;/strong&gt; so past-year earnings per share can differ from the reported figure."><strong>投资涨跌和已知的大额一次性费用都剔除了，</strong>所以过去一年的每股盈利和财报上的会有出入。</li>
@@ -50,7 +50,7 @@ footer{padding:44px 20px 60px;color:var(--mut);font-size:15px}.t td{white-space:
 <script>
 const $=id=>document.getElementById(id),X=Object.fromEntries(DB.now.map(a=>{const o=Object.fromEntries(DB.cols.map((k,i)=>[k,a[i]]));o.ex=a[28];return[o.t,o]}));
 let L='zh';const T=(z,e)=>L==='en'?e:z,m=x=>(x<0?'−$':'$')+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const pe=(p,e)=>e<=0?T('亏损','Loss'):p/e>100?T('利润太薄','Thin profit'):(p/e).toFixed(1)+T(' 倍','x'),V={便宜:['Cheap','g'],中间:['Fair','y'],偏贵:['Expensive','r'],看不清:['Unclear','n']};
+const pe=(p,e)=>e<=0?T('亏损','Loss'):p/e>100?T('利润太薄','Thin profit'):(p/e).toFixed(1)+T(' 倍','x'),V={便宜:['Cheap','g'],中间:['Mid-range','y'],偏贵:['Expensive','r'],看不清:['Unclear','n']};
 const TXT=[...document.querySelectorAll('[data-en]')].map(e=>[e,e.innerHTML,e.dataset.en]),TITLE=document.title,MD=document.querySelector('meta[name=description]'),MZ=MD.content;
 function setLang(l){
  L=l;document.documentElement.lang=T('zh-CN','en');document.title=T(TITLE,'Earnings forecasts for the next year');MD.content=T(MZ,'Forecast earnings per share and forward P/E for 39 major companies, in three cases, with the reason behind each assumption.');
