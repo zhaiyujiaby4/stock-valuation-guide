@@ -614,6 +614,15 @@ def build(c, chart, F, spy, fx):
         if i >= o['s'] and j >= 0 and ahead[j] and ahead[j] > 0 and gap(rows[j]['end'], dt) < stale: w.append(p * (rate[i] if rate else 1) / ahead[j])
     w.sort(); fwd = [sig(pct(w, z)) for z in (.25, .5, .75)] if len(w) >= 500 and ahead[-1] is None and all(z is None or z > 0 for y, z in zip(rows, ahead) if gap(y['end'], x['end']) < 1080) else [None] * 3
     extra = [money(x['E'] / o['f']), money(x['sb'] / o['f']) if x['sb'] and x['S'] and 0 < x['sb'] < .5 * x['S'] else None, *fwd, round(o['div'], 2), money(x['e'] / o['f']), [money(v) for v in o['core']['far']] if o['core'].get('far') else 0, money(x['cx'] / o['f']) if x['cx'] is not None and x['cx'] >= 0 else None]
+    # 自己的过去：最近六年，每年同一季的四季合计、公布时的倍数（最新一年用现价）。中间拆出过一大块业务就到那里为止
+    own = []
+    for n in range(6):
+        y = min(rows, key=lambda z: abs(gap(z['end'], x['end']) - 365.25 * n))
+        if abs(gap(y['end'], x['end']) - 365.25 * n) > 40 or any(q >= 1.15 and iso_ago(y['end'], 365) < d <= o['date'] for d, q in spins): break
+        k = o['i'] if y is x else bisect.bisect_right(dates, y['filed'])
+        v = None if fk in y.get('kept', {}) or y[fk] is None else y[fk] / o['f']; w = M[fk][k] if k < len(dates) and v else None
+        own.append([y['end'], money(v), sig(w)])
+    extra.append(own)
     ago = [y for y in rows if 330 <= gap(y['end'], x['end']) <= 400]
     yoy = lambda k: round(x[k] / ago[-1][k] - 1, 3) if ago and x[k] is not None and ago[-1][k] and ago[-1][k] > 0 and k not in {**x.get('kept', {}), **ago[-1].get('kept', {})} else None
     if any(q >= 1.15 and iso_ago(x['end'], 730) < d <= o['date'] for d, q in spins): yoy = lambda k: None
