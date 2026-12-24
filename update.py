@@ -40,6 +40,10 @@ OUT = 'EntityCommonStockSharesOutstanding'                # 封面上的总股�
 BIZ, DISC = ['GainLossOnSaleOfBusiness'], ['IncomeLossFromDiscontinuedOperationsNetOfTaxAttributableToReportingEntity', 'IncomeLossFromDiscontinuedOperationsNetOfTax']
 GWI = ['GoodwillAndIntangibleAssetImpairment', 'GoodwillImpairmentLoss']
 SBC = ['ShareBasedCompensation', 'AllocatedShareBasedCompensationExpense', 'AdjustmentsForSharebasedPayments', 'ExpenseFromSharebasedPaymentTransactionsWithEmployees']      # 发给员工的股票
+CAPEX = ['PaymentsToAcquirePropertyPlantAndEquipment', 'PaymentsToAcquireProductiveAssets', 'PaymentsToAcquireOilAndGasPropertyAndEquipment', 'PaymentsToAcquireOilAndGasProperty', 'PaymentsToExploreAndDevelopOilAndGasProperties', 'PaymentsForCapitalImprovements',
+         'PaymentsToAcquireOtherPropertyPlantAndEquipment', 'PaymentsToAcquireOtherProductiveAssets', 'PaymentsToAcquireMiningAssets', 'PaymentsToAcquirePropertyPlantAndEquipmentAndIntangibleAssets', 'PaymentsToAcquireMachineryAndEquipment', 'PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities',
+         'PurchaseOfPropertyPlantAndEquipmentIntangibleAssetsOtherThanGoodwillInvestmentPropertyAndOtherNoncurrentAssets']      # 买设备、盖厂房、打井的钱，同一段时间有几个科目就取最大的
+PLANE = 'PaymentsForFlightEquipment'      # 达美把飞机和地面设备分开报，要加起来
 OTH, GLI, EQS, DEQ = 'OtherNonoperatingIncomeExpense', 'GainLossOnInvestments', 'EquitySecuritiesFvNiGainLoss', 'DebtAndEquitySecuritiesGainLoss'
 UNR, UNI, EMD = 'EquitySecuritiesFvNiUnrealizedGainLoss', 'UnrealizedGainLossOnInvestments', 'EquityMethodInvestmentRealizedGainLossOnDisposal'
 AUTO = [EQS, GLI, DEQ, UNI, UNR, EMD]   # 没有人工指定时，取第一个最近一年有数的科目
@@ -60,7 +64,7 @@ TAXONE = {'QCOM': {'2025-09-28': -5.7e9, '2026-03-29': 5.7e9},      # 递延税�
           'IBM': {'2025-09-30': -.3e9, '2025-12-31': 1.468e9},      # 税法变化；税务审计了结
           'COO': {'2021-01-31': 2.0e9, '2026-07-31': 307.2e6},      # 知识产权转到英国；税务审计了结
           'VICR': {'2025-12-31': 27.3e6}}                           # 递延税资产入账
-ALL_TAGS = set(EPS + SH + NI + EQ + PREF + GW + IA + OCF + REV + BIZ + DISC + GWI + AUTO + SBC + [OTH, NII, NON, OUT, CSO, LIQ, OEI, PSO, TSO, GWA])
+ALL_TAGS = set(EPS + SH + NI + EQ + PREF + GW + IA + OCF + REV + BIZ + DISC + GWI + AUTO + SBC + CAPEX + [PLANE, OTH, NII, NON, OUT, CSO, LIQ, OEI, PSO, TSO, GWA])
 FORMS = ('10-Q', '10-K', '20-F', '40-F', '6-K')
 
 # ---------- 口径 ----------
@@ -262,6 +266,16 @@ def first(F, tag, unit, adj=None):
         if (s, e) not in a or f < a[s, e][1]: a[s, e] = (v, f)
     return {k: (v * adj(f, k[1]) if adj else v, f) for k, (v, f) in a.items()}
 
+def year(A, e):
+    """缺某一季时，用累计数拼出截至 e 的一年：上一财年 − 去年同期 + 今年累计"""
+    for (s, z), (v, _) in A.items():
+        if z != e: continue
+        if 350 < gap(s, e) < 380: return v
+        for (a, b), (w, _) in A.items():
+            if 0 < gap(b, s) < 5 and 350 < gap(a, b) < 380:
+                for (c, d), (u, _) in A.items():
+                    if c == a and abs(gap(d, e) - 365) < 8: return w - u + v
+
 def quarters(A):
     """{季末: (单季值, 申报日)}。没有单季数就用累计数相减"""
     out, span = {}, {}
@@ -362,7 +376,7 @@ def load_guide(name='guide.js'):
 MODEL, GUIDE = load_json('model.json'), load_guide()
 E4 = []      # 第四季改用净利润÷股数的记录，检查用
 ONCE = load_guide('onetime.js')      # 公告里写明的大额一次性项目：{代码: [[季末, 每股税后（正数是多赚）, 中文, 英文, 公告链接], …]}
-def next_year(t, group, rows, x, price, f):
+def next_year(t, group, rows, x, price, f, kind=''):
     """未来四季每股（保守、中间、乐观）。有公司指引、之后又没出新财报的用指引算好的数；其余用本站模型。亏损的不给"""
     g = GUIDE.get(t)
     if g and g['end'] == x['end'] and .6 < price / g['p'] < 1.6: return [g['n'], *[money(v) for v in g['v']]]
@@ -370,7 +384,12 @@ def next_year(t, group, rows, x, price, f):
     if group == '房地产信托': return [0, *[money(x['C'] * (1 + q) / f) for q in MODEL['reit']]] if x['C'] and x['C'] > 0 else None
     if x['e'] <= 0 or group not in MODEL['groups']: return None
     z = feats(rows, x) + [MODEL['groups'].index(group)]
-    return [0, *[money(x['e'] * (1 + q) / f) for q in sorted(tree(MODEL[k], z) for k in ('lo', 'mid', 'hi'))]]
+    lo, mid, hi = [x['e'] * (1 + q) for q in sorted(tree(MODEL[k], z) for k in ('lo', 'mid', 'hi'))]
+    if kind == 'E' and z[0] is not None and z[0] >= .5 and len(x['q']) == 4 and mid > 0:
+        # 盈利一年涨了 50% 以上的，模型平时估得偏低。最近两季乘 2 比模型高时，中间值取两者的平均。
+        # 用 2023 年以后的 1,132 条记录试过：误差从 24.2% 降到 23.1%，偏低 10.4% 变成 3.8%，三年都有改善。钢铁、存储、油气这类周期股不用，那边会估得过高
+        new = max(mid, (mid + 2 * (x['q'][-1] + x['q'][-2])) / 2); hi *= new / mid; mid = new
+    return [0, *[money(v / f) for v in (lo, mid, hi)]]
 
 def jump(rows, f):
     """最新一季的盈利是不是突然变了样：跟去年同季、跟前三季的平均都差很多。多半是一次性的收入或损失还没剔除，列出来人工去核对公告。
@@ -455,7 +474,13 @@ def build(c, chart, F, spy, fx):
     if t == 'JEF':      # 无投票权股份不在摊薄股数里，用净利润倒推
         shares = {e: N[e][0] / E[e][0] if e in N and E[e][0] > .2 else v for e, v in shares.items()}
     flow = lambda tags, pick=None: merge([turn(first(F, g, uu)) for g in tags], pick)
-    CF, RV, SB = flow(OCF), flow(REV, max), flow(SBC)
+    CF, RV, SB, cx = flow(OCF), flow(REV, max), flow(SBC), {}
+    for g in CAPEX:      # 有的公司年中换科目，先按同一段时间合并，再拆成单季
+        for q, w in first(F, g, uu).items():
+            if q not in cx or w[0] > cx[q][0]: cx[q] = w
+    if t == 'DAL':
+        a = first(F, PLANE, uu); cx = {q: (w[0] + a[q][0], w[1]) for q, w in first(F, 'PaymentsToAcquireOtherProductiveAssets', uu).items() if q in a}
+    CX = turn(cx)
     if group == '银行':
         a, b = flow([NII]), flow([NON])
         for e in a:
@@ -510,7 +535,7 @@ def build(c, chart, F, spy, fx):
         z = inst_sh(e, s); pb = lambda v: v / z if v is not None and z else None
         bv = pb(bv - pf) if bv is not None else None
         tb = bv - pb(GD.get(e, (0,))[0] + IN.get(e, (0,))[0]) if bv is not None else None
-        rows.append(dict(end=e, filed=max(E[x][1] for x in q), E=ttm, e=core, B=bv, b=tb, C=per(tot(CF)), S=per(tot(RV)), sb=per(tot(SB)), items=items, sh=z and z / spun(e), q=[E[x][0] - ((sum(autos[g][x][0] for g in (AUTO if inv_tags is None else inv_tags) if x in autos[g] and part(autos[g]) == inv or inv_tags is not None and x in autos[g]) + man.get(x, 0) + one(biz, x)) * (1 - TAX) - one(imp, x) + one(disc, x) + tx.get(x, 0)) / s - ot.get(x, 0) if s else E[x][0] for x in q], qr=[E[x][0] for x in q], qe=q))
+        rows.append(dict(end=e, filed=max(E[x][1] for x in q), E=ttm, e=core, B=bv, b=tb, C=per(tot(CF)), S=per(tot(RV)), sb=per(tot(SB)), cx=per(year(cx, e) if tot(CX) is None else tot(CX)), items=items, sh=z and z / spun(e), q=[E[x][0] - ((sum(autos[g][x][0] for g in (AUTO if inv_tags is None else inv_tags) if x in autos[g] and part(autos[g]) == inv or inv_tags is not None and x in autos[g]) + man.get(x, 0) + one(biz, x)) * (1 - TAX) - one(imp, x) + one(disc, x) + tx.get(x, 0)) / s - ot.get(x, 0) if s else E[x][0] for x in q], qr=[E[x][0] for x in q], qe=q))
     if not rows: raise ValueError('没有可用的财报')
     rows.sort(key=lambda r: (r['filed'], r['end']))
     born = {}      # 每个财报截止日第一次出现在哪天的财报里
@@ -588,12 +613,12 @@ def build(c, chart, F, spy, fx):
         while j + 1 < len(rows) and rows[j + 1]['filed'] < dt: j += 1
         if i >= o['s'] and j >= 0 and ahead[j] and ahead[j] > 0 and gap(rows[j]['end'], dt) < stale: w.append(p * (rate[i] if rate else 1) / ahead[j])
     w.sort(); fwd = [sig(pct(w, z)) for z in (.25, .5, .75)] if len(w) >= 500 and ahead[-1] is None and all(z is None or z > 0 for y, z in zip(rows, ahead) if gap(y['end'], x['end']) < 1080) else [None] * 3
-    extra = [money(x['E'] / o['f']), money(x['sb'] / o['f']) if x['sb'] and x['S'] and 0 < x['sb'] < .5 * x['S'] else None, *fwd, round(o['div'], 2), money(x['e'] / o['f']), [money(v) for v in o['core']['far']] if o['core'].get('far') else 0]
+    extra = [money(x['E'] / o['f']), money(x['sb'] / o['f']) if x['sb'] and x['S'] and 0 < x['sb'] < .5 * x['S'] else None, *fwd, round(o['div'], 2), money(x['e'] / o['f']), [money(v) for v in o['core']['far']] if o['core'].get('far') else 0, money(x['cx'] / o['f']) if x['cx'] is not None and x['cx'] >= 0 else None]
     ago = [y for y in rows if 330 <= gap(y['end'], x['end']) <= 400]
     yoy = lambda k: round(x[k] / ago[-1][k] - 1, 3) if ago and x[k] is not None and ago[-1][k] and ago[-1][k] > 0 and k not in {**x.get('kept', {}), **ago[-1].get('kept', {})} else None
     if any(q >= 1.15 and iso_ago(x['end'], 730) < d <= o['date'] for d, q in spins): yoy = lambda k: None
     cap = round(o['price'] * x['sh'] / 1e9, 1) if x['sh'] else None
-    return flat(o) + [[round(z / 1e9 / o['f'], 3) for z in x['items']], ruler, [yoy('S'), yoy('e'), yoy('C'), yoy('B')], cap, extra, next_year(t, group, rows, x, o['price'], o['f'])], hist, None if ann else jump(rows, o['f'])
+    return flat(o) + [[round(z / 1e9 / o['f'], 3) for z in x['items']], ruler, [yoy('S'), yoy('e'), yoy('C'), yoy('B')], cap, extra, next_year(t, group, rows, x, o['price'], o['f'], c['kind'])], hist, None if ann else jump(rows, o['f'])
 
 def sig(x, n=4): return None if x is None else float(f'{x:.{n}g}')
 def money(x): return None if x is None else round(x, 2) if abs(x) >= 1 else round(x, 3)
@@ -688,6 +713,11 @@ def main():
         try: return c['t'], load(c, cik)
         except Exception as e: return c['t'], str(e)
     with ThreadPoolExecutor(10) as ex: got = dict(ex.map(grab, [plain('SPY')] + [plain(x + '=X') for x in curs] + cos))
+    def rate():
+        a = fetch('https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&cosd=' + iso_ago(str(D.date.today()), WINDOW), SEC_UA, raw=True).decode().split()[1:]
+        a = [(d, float(v)) for d, v in (x.split(',') for x in a) if v not in ('', '.')]
+        if len(a) < 1000: raise ValueError('利率数据太少')
+        return [a[-1][0], a[-1][1], round(st.mean(v for _, v in a), 2)]
     def series(t, k='adjclose'):
         ch = got[t][0]['chart']['result'][0]; off = ch['meta'].get('gmtoffset', 0); a = ch['indicators']['adjclose'][0]['adjclose'] if k == 'adjclose' else ch['indicators']['quote'][0]['close']
         return {str(D.datetime.fromtimestamp(s + off, D.timezone.utc).date()): p for s, p in zip(ch['timestamp'], a) if p}
@@ -712,6 +742,8 @@ def main():
             h = {r[2]: r for r in get(f't/{fname(t)}.js') or []}
             hist[t] = [h[r[2]] if r[2] in h and same(h[r[2]], r) else r for r in a]
     date = max(r[4] for r in now)
+    try: tn = cached('rate', rate)      # 十年期美国国债收益率：日期、最新、过去 5 年平均。取不到就沿用上次的
+    except Exception as e: print('  利率没取到', e); tn = old.get('rate')
     if gap(date, str(D.date.today())) > 7: raise SystemExit('股价日期太旧，停止更新')
     info = {c['t']: [c['zh'], c['en'], c['group'], byhand(c['t'], hist) or int(c['annual'] or 0), int(c['t'] in INV)] for c in cos if c['t'] in hist}
     skip = {c['t']: [c['zh'], c['en']] for c in cos if c['t'] not in hist}
@@ -721,7 +753,7 @@ def main():
     for t, a in hist.items(): put(f't/{fname(t)}.js', f'HIS["{t}"]=[\n' + ',\n'.join(js(r) for r in a) + '\n];\n')
     for s, a in seasons.items(): put(f's/{s}.js', f'SEA["{s}"]=[\n' + ',\n'.join(js(r) for r in sorted(a, key=lambda r: r[0])) + '\n];\n')
     big = sorted(s for s, a in seasons.items() if len(a) >= 200)
-    put('now.js', 'DB=' + js(dict(date=date, cols=COLS, co=info, skip=skip, now=now, seasons=sorted(seasons, reverse=True), total=len(every), first=big[0] if big else '', score=scorecard(every),
+    put('now.js', 'DB=' + js(dict(date=date, cols=COLS, co=info, skip=skip, now=now, seasons=sorted(seasons, reverse=True), total=len(every), rate=tn, first=big[0] if big else '', score=scorecard(every),
         by={k: scorecard([r for r in every if r[6] == k]) for k in 'EBCS'})) + ';\n')
     table(now, info, 'latest'); table(sorted(every, key=lambda r: (r[1], r[0]), reverse=True), info, 'history')
     tocheck(jumps, now, info, cik)
