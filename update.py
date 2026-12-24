@@ -375,8 +375,9 @@ def load_guide(name='guide.js'):
     return json.JSONDecoder().raw_decode(s[s.index('=') + 1:])[0] if s else {}
 MODEL, GUIDE = load_json('model.json'), load_guide()
 E4 = []      # 第四季改用净利润÷股数的记录，检查用
+TWICE = []
 ONCE = load_guide('onetime.js')      # 公告里写明的大额一次性项目：{代码: [[季末, 每股税后（正数是多赚）, 中文, 英文, 公告链接], …]}
-def next_year(t, group, rows, x, price, f, kind=''):
+def next_year(t, group, rows, x, price, f, kind='', uneven=False):
     """未来四季每股（保守、中间、乐观）。有公司指引、之后又没出新财报的用指引算好的数；其余用本站模型。亏损的不给"""
     g = GUIDE.get(t)
     if g and g['end'] == x['end'] and .6 < price / g['p'] < 1.6: return [g['n'], *[money(v) for v in g['v']]]
@@ -385,7 +386,7 @@ def next_year(t, group, rows, x, price, f, kind=''):
     if x['e'] <= 0 or group not in MODEL['groups']: return None
     z = feats(rows, x) + [MODEL['groups'].index(group)]
     lo, mid, hi = [x['e'] * (1 + q) for q in sorted(tree(MODEL[k], z) for k in ('lo', 'mid', 'hi'))]
-    if kind == 'E' and z[0] is not None and z[0] >= .5 and len(x['q']) == 4 and mid > 0:
+    if not uneven and kind == 'E' and z[0] is not None and z[0] >= .5 and len(x['q']) == 4 and mid > 0:
         # 盈利一年涨了 50% 以上的，模型平时估得偏低。最近两季乘 2 比模型高时，中间值取两者的平均。
         # 用 2023 年以后的 1,132 条记录试过：误差从 24.2% 降到 23.1%，偏低 10.4% 变成 3.8%，三年都有改善。钢铁、存储、油气这类周期股不用，那边会估得过高
         new = max(mid, (mid + 2 * (x['q'][-1] + x['q'][-2])) / 2); hi *= new / mid; mid = new
@@ -436,6 +437,8 @@ def build(c, chart, F, spy, fx):
     def eps(g):      # 财报里偶尔把每股数填错（-0.10 填成 -100），和净利润÷股数差 20 倍以上的不用
         fix = lambda q, w: (-w[0], *w[1:]) if q in np and q in sp and np[q][0] < 0 < w[0] and abs(w[0] * sp[q][0] / ratio / -np[q][0] - 1) < .3 else w      # 亏损写成了正数
         return {q: fix(q, w) for q, w in first(F, g, us, dn).items() if not (q in np and q in sp and sp[q][0] > 0 and abs(w[0]) > 20 * abs(np[q][0] / sp[q][0] * ratio) + 1)}
+    if t == 'BRK-B':      # 2021 年以前的财报只填 A 类股的每股盈利，一股 A 等于 1500 股 B
+        eps0 = eps; eps = lambda g: {q: (w[0] / 1500, *w[1:]) if abs(w[0]) > 200 else w for q, w in eps0(g).items()}
     E = merge([turn(eps(g)) for g in EPS])
     N = merge([turn(first(F, g, uu)) for g in NI])
     shares = {}
@@ -519,6 +522,12 @@ def build(c, chart, F, spy, fx):
     man, tx = MANUAL.get(t, {}), TAXONE.get(t, {}); ot = {}
     for e, v, *_ in ONCE.get(t, []):
         if e in E: ot[e] = ot.get(e, 0) + v * dn(E[e][1], e) / ratio
+    # 停止经营业务的亏损里常常已经含了商誉减值，两样都加回就重复了。两种算法里，取跟前后几季更接近的那种
+    for e in [e for e, w in imp.items() if w[0] > 0 and disc.get(e, (0,))[0] < -.4 * w[0] and e in E and shares.get(e)]:
+        near4 = [E[y][0] * shares[y] - disc.get(y, (0,))[0] + imp.get(y, (0,))[0] for y in E if y != e and abs(gap(y, e)) < 400 and shares.get(y)]
+        if not near4: continue
+        a = E[e][0] * shares[e] - disc[e][0]; ref = st.median(near4)
+        if abs(a - ref) < abs(a + imp[e][0] - ref): TWICE.append((t, e, imp[e][0] / 1e6, disc[e][0] / 1e6, a / 1e6, ref / 1e6)); imp[e] = (0, *imp[e][1:])
     ends = sorted(E); rows = []; n = 1 if ann else 4
     for i, e in enumerate(ends):
         if i < n - 1 or (not ann and gap(ends[i - 3], e) > 310) or e < (c['start'] or '0'): continue
@@ -561,7 +570,7 @@ def build(c, chart, F, spy, fx):
     else: rate = None
     M = {k: [] for k in 'EeBbCS'}; j = -1
     for i, (dt, p) in enumerate(px):    # 每天只用当天之前已经公布的数字
-        while j + 1 < len(rows) and rows[j + 1]['filed'] < dt: j += 1
+        while j + 1 < len(rows) and (rows[j + 1]['filed'] < dt or i == len(px) - 1): j += 1      # 最新一天一律用最新财报，跟每股盈利对得上
         x = rows[j] if j >= 0 and gap(rows[j]['end'], dt) < stale else None; f = rate[i] if rate else 1
         for k in M: M[k].append(p * f / x[k] if x and x[k] and x[k] > 0 else None)
     def snap(n, dt):
@@ -603,7 +612,8 @@ def build(c, chart, F, spy, fx):
     o = snap(len(rows) - 1, None); x = o['x']
     if gap(x['end'], o['date']) > stale: raise ValueError(f"最近财报停在 {x['end']}")
     ruler = []
-    for k in ('e', 'b' if group in FIN else 'B', 'C', 'S'):
+    kb = ('b' if x['b'] and abs(o['core']['x'] * o['f'] - x['b']) < 1e-9 * abs(x['b']) + 1e-9 else 'B') if o['core']['k'] == 'B' and o['core']['x'] else 'b' if group in FIN else 'B'      # 跟下结论用的是同一种净资产
+    for k in ('e', kb, 'C', 'S'):
         w = [y for y in M[k][o['s']:o['i'] + 1] if y]; v = M[k][o['i']]
         ruler.append([sig(v), round(100 * sum(y < v for y in w) / len(w)) if v and len(w) >= 500 else None])
     # 过去 5 年每天的股价，相当于“之后一年实际赚到的盈利”的多少倍。拿它跟“现价 ÷ 未来一年预测”比，才是同一种比法
@@ -614,6 +624,20 @@ def build(c, chart, F, spy, fx):
         if i >= o['s'] and j >= 0 and ahead[j] and ahead[j] > 0 and gap(rows[j]['end'], dt) < stale: w.append(p * (rate[i] if rate else 1) / ahead[j])
     w.sort(); fwd = [sig(pct(w, z)) for z in (.25, .5, .75)] if len(w) >= 500 and ahead[-1] is None and all(z is None or z > 0 for y, z in zip(rows, ahead) if gap(y['end'], x['end']) < 1080) else [None] * 3
     extra = [money(x['E'] / o['f']), money(x['sb'] / o['f']) if x['sb'] and x['S'] and 0 < x['sb'] < .5 * x['S'] else None, *fwd, round(o['div'], 2), money(x['e'] / o['f']), [money(v) for v in o['core']['far']] if o['core'].get('far') else 0, money(x['cx'] / o['f']) if x['cx'] is not None and x['cx'] >= 0 else None]
+    # 往年的一次性项目没有逐家人工核过。某一季跟前后各季都差很多，这一年就标 1，不拿来算增速
+    Qe = {}
+    for y in rows: Qe.update(zip(y['qe'], y['q']))
+    qk = sorted(Qe); at = lambda e, d: next((Qe[z] for z in qk if abs(gap(e, z) - d) <= 20), None)
+    def odd(y):
+        for e in y['qe']:
+            i = qk.index(e); p3, n3 = qk[max(0, i - 3):i], qk[i + 1:i + 4]
+            ref = [v for v in (at(e, -365), at(e, 365), st.mean(Qe[z] for z in p3) if len(p3) == 3 else None, st.mean(Qe[z] for z in n3) if len(n3) == 3 else None) if v is not None]
+            df = [Qe[e] - v for v in ref]
+            if len(df) > 2 and (min(df) > 0 or max(df) < 0) and min(map(abs, df)) > max(.25 * abs(sum(y['q'])), .5 * st.median(abs(Qe[z]) for z in qk[max(0, i - 4):i + 5])): return 1
+        return 0
+    # 今年人工去掉过一次性项目、去年没有核过，而且会让增速差 10 个百分点以上的，标 2：今年和去年不能直接比
+    prev = next((y for y in rows if 350 <= gap(y['end'], x['end']) <= 380), None); fix = sum(ot.get(z, 0) for z in x['qe'])
+    uneven = bool(prev and prev['e'] > 0 and abs(fix) >= .1 * prev['e'] and not any(z in ot for z in prev['qe']))
     # 自己的过去：最近六年，每年同一季的四季合计、公布时的倍数（最新一年用现价）。中间拆出过一大块业务就到那里为止
     own = []
     for n in range(6):
@@ -621,13 +645,19 @@ def build(c, chart, F, spy, fx):
         if abs(gap(y['end'], x['end']) - 365.25 * n) > 40 or any(q >= 1.15 and iso_ago(y['end'], 365) < d <= o['date'] for d, q in spins): break
         k = o['i'] if y is x else bisect.bisect_right(dates, y['filed'])
         v = None if fk in y.get('kept', {}) or y[fk] is None else y[fk] / o['f']; w = M[fk][k] if k < len(dates) and v else None
-        own.append([y['end'], money(v), sig(w)])
+        if own and any(shares.get(a) and shares.get(b) and shares[b] > 3 * shares[a] for a, b in zip(y['qe'], y['qe'][1:])): break      # 上市前后股数差好几倍，每股数没有意义
+        if own and (y['filed'] <= px[0][0] or iso_ago(y['end'], 365) < px[0][0] and v is not None and v <= 0): break      # 上市以前的亏损，当时股数很少，每股数没有意义
+        if w is not None and w < .3: v = w = None      # 一年赚的钱是股价的 3 倍以上，多半是每股数的单位错了，不显示
+        flag = 0 if y is x or fk == 'C' or ann else (4 if odd(y) else 2) if n == 1 and uneven else 1 if odd(y) else 0      # 4 是两样都有
+        own.append([y['end'], money(v), sig(w)] + [flag] * (flag > 0))
+    if len(own) > 1 and any(spun(y[0]) != 1 for y in own[1:]): own[0].append(3)      # 往年的数按分拆比例折过
     extra.append(own)
     ago = [y for y in rows if 330 <= gap(y['end'], x['end']) <= 400]
     yoy = lambda k: round(x[k] / ago[-1][k] - 1, 3) if ago and x[k] is not None and ago[-1][k] and ago[-1][k] > 0 and k not in {**x.get('kept', {}), **ago[-1].get('kept', {})} else None
+    if len(own) > 1 and len(own[1]) > 3: yoy0 = yoy; yoy = lambda k: None if k == 'e' else yoy0(k)
     if any(q >= 1.15 and iso_ago(x['end'], 730) < d <= o['date'] for d, q in spins): yoy = lambda k: None
     cap = round(o['price'] * x['sh'] / 1e9, 1) if x['sh'] else None
-    return flat(o) + [[round(z / 1e9 / o['f'], 3) for z in x['items']], ruler, [yoy('S'), yoy('e'), yoy('C'), yoy('B')], cap, extra, next_year(t, group, rows, x, o['price'], o['f'], c['kind'])], hist, None if ann else jump(rows, o['f'])
+    return flat(o) + [[round(z / 1e9 / o['f'], 3) for z in x['items']], ruler, [yoy('S'), yoy('e'), yoy('C'), yoy('B')], cap, extra, next_year(t, group, rows, x, o['price'], o['f'], c['kind'], uneven and x['e'] + fix < 1.5 * prev['e'])], hist, None if ann else jump(rows, o['f'])
 
 def sig(x, n=4): return None if x is None else float(f'{x:.{n}g}')
 def money(x): return None if x is None else round(x, 2) if abs(x) >= 1 else round(x, 3)
@@ -754,7 +784,7 @@ def main():
     try: tn = cached('rate', rate)      # 十年期美国国债收益率：日期、最新、过去 5 年平均。取不到就沿用上次的
     except Exception as e: print('  利率没取到', e); tn = old.get('rate')
     if gap(date, str(D.date.today())) > 7: raise SystemExit('股价日期太旧，停止更新')
-    info = {c['t']: [c['zh'], c['en'], c['group'], byhand(c['t'], hist) or int(c['annual'] or 0), int(c['t'] in INV)] for c in cos if c['t'] in hist}
+    info = {c['t']: [c['zh'], c['en'], c['group'], byhand(c['t'], hist) or int(c['annual'] or 0), int(c['t'] in INV)] + [c['cur']] * (c['cur'] not in ('', 'USD')) for c in cos if c['t'] in hist}
     skip = {c['t']: [c['zh'], c['en']] for c in cos if c['t'] not in hist}
     now.sort(key=lambda r: -(r[len(COLS) + 3] or 0))
     every = [r for a in hist.values() for r in a]; seasons = {}
@@ -766,6 +796,8 @@ def main():
         by={k: scorecard([r for r in every if r[6] == k]) for k in 'EBCS'})) + ';\n')
     table(now, info, 'latest'); table(sorted(every, key=lambda r: (r[1], r[0]), reverse=True), info, 'history')
     tocheck(jumps, now, info, cik)
+    odd = [r[0] for r in now if len(info[r[0]]) < 6 and r[15] and r[16] and abs(r[15]) > .5 and abs(r[15] * r[16] / r[5] - 1) > .02] + [r[0] for r in now if any(z[1] is None and i for i, z in enumerate(r[-2][9]))]
+    if odd: print('每股数、倍数和股价对不上，或者往年的数被拦下，要人看：', ' '.join(odd))
     print(date, len(now), '家', len(every), '条', scorecard(every), round(time.time() - t0), '秒')
 
 if __name__ == '__main__':
