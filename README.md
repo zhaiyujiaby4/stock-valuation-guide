@@ -17,6 +17,8 @@
 - `data/latest.csv`：最新一次计算。`data/history.csv`：每个财报季的历史记录
 - `data/latest_en.csv`、`data/history_en.csv`：同样的数据，英文表头
 - `data/check.csv`：每周更新时自动找出“最新一季盈利突然变了样”的公司（跟去年同季、前三季平均都差很多），多半是一次性收入或损失还没剔除，等人去核对公告。GitHub 每次运行的摘要页也会列出来。核对完，把项目写进 `onetime.js`，或者把财报截止日填进 `checked.json`，下次就不再列。这个规则能抓到大约四分之三的大额项目，不是全部
+- `data/base.json`：上一次更新时各家的结论，用来列出“这次更新的变化”。同一天重算不会改动它。
+- 每周更新时还会自动检查：没出新财报每股数却变了的、增速和两年每股数对不上的、股数一年多了三成以上（可能是合并）的、每股数乘倍数不等于股价的。有问题会列在 GitHub 运行的摘要页上。反向合并的公司写进 `update.py` 的 `MERGED`，一年内不下结论。
 - `checked_range.json`：哪些公司、从哪一季到哪一季，逐份看过业绩公告。范围里的季度不再打星号，“比上年”的增速也会显示。每个财报季核完新公告，把后一个日期往后改
 - `q4.json`：第四季单季每股盈利的公告实际数。财报通常只给全年数，程序用全年减前三季推算；一年里股数变化大时会有偏差，所以公告里写明的直接用实际数
 - 投资涨跌默认从盈利里去掉。受监管的公用事业公司不去掉（核电退役基金的涨跌由监管账户抵消，本来就不进利润），名单在 `update.py` 的 `INV`
@@ -32,9 +34,13 @@
 
 平时看市盈率的公司，如果盈利刚暴增，就用增长倒推区间：每年增长 10% 到 18% 才撑得住的价格。用市现率或市销率当备用尺子的公司，还要按现在的盈利和现金流再查一遍，两样都要每年增长 18% 以上才撑得住的，“中间”改成“偏贵”，“便宜”改成“中间”。
 
-公司页还列两项只作对照、不影响结论的内容：和同行业中位数的比较；看市现率的公司（房地产信托除外），经营现金流扣掉设备投资和员工股票后还剩多少。设备投资在 `update.py` 的 `CAPEX` 里取，没有用标准科目披露的写明算不出来。负债和利率用旧记录试过，分不出好坏，没有放进结论；十年期美国国债收益率取自圣路易斯联储的 FRED，只显示在方法说明里，取不到就沿用上次的。
+公司页还列两项只作对照、不影响结论的内容：和同行业中位数的比较；各公司（银行、保险、金融服务和房地产信托除外）的经营现金流扣掉设备投资和员工股票后还剩多少。设备投资在 `update.py` 的 `CAPEX` 里取，没有用标准科目披露的写明算不出来。负债和利率用旧记录试过，分不出好坏，没有放进结论；十年期美国国债收益率取自圣路易斯联储的 FRED，只显示在方法说明里，取不到就沿用上次的。
+
+公司页的“负债和利润率”也只列事实：借款减现金、利润是利息的几倍、最多六年的毛利率和营业利润率。借款和现金读自最新财报的资产负债表，结果存在 `data/extra/sheets.json`；第一行利润率是过去一年，往年用年报全年数，同一行都取自同一份年报。银行、保险和多数金融公司不列。
 
 每周六由 GitHub 自动运行一次并发布，也可以手动运行。数据异常时程序会停下，网站保留旧版。
+- 自选公司只存在读者自己的浏览器里，不上传。
+- 一年里股数变化超过约 15% 的公司，每股现金流和每股营收按“每季各除各的股数再相加”算，和每股盈利的算法一致。
 
 ## 版权
 
@@ -43,3 +49,5 @@
 ## English
 
 Valuations of about 1,000 US-listed companies, updated every week. Each industry uses the measure that suits it: P/E, P/B, price to cash flow or price to sales. [Open the English site](https://zhaiyujiaby4.github.io/stock-valuation-guide/?lang=en). For learning only, not investment advice.
+
+Each company page also lists debt less cash, how many times profit covers interest, and up to six years of gross and operating margins. These come from SEC filings and do not affect the verdict. Banks, insurers and most financial companies are left out.
