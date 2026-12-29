@@ -59,12 +59,13 @@ html[lang=en] body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,s
 .main td:first-child::after{content:attr(data-m);display:block;color:var(--teal);font-size:14px;font-weight:700}.more{font:inherit;padding:9px 20px;border:1px solid #b9c2c4;border-radius:6px;background:#fff;color:var(--ink);cursor:pointer}
 @media(max-width:640px){header{padding:12px 0 6px}h1{font-size:20px}.lang button{padding:5px 10px;font-size:14px}header p{display:none}.tabs a{padding:8px 12px;font-size:15px}.pick{gap:6px;margin:12px 0}.pick button{padding:5px 10px}.peer{grid-template-columns:1fr}.peer button{flex-wrap:wrap}#all th:nth-child(5),#all td:nth-child(5),#all th:nth-child(6),#all td:nth-child(6),#all th:nth-child(7),#all td:nth-child(7),#all th:nth-child(8),#all td:nth-child(8),#hist th:nth-child(3),#hist td:nth-child(3),#hist th:nth-child(4),#hist td:nth-child(4){display:none}#all.fw th:nth-child(7),#all.fw td:nth-child(7){display:table-cell}#all.fw th:nth-child(9),#all.fw td:nth-child(9){display:none}#all td,#all th,#hist td,#hist th{padding-right:8px;font-size:14px}#hist td,#hist th{padding-right:6px;font-size:13px}#hist td:last-child{min-width:64px}#all td:first-child,#all td:last-child,#hist th,#hist td:last-child{white-space:normal}.case{gap:6px}.case div{padding:10px 8px}.case b{font-size:18px}.case span{font-size:13px}#fs2 table{font-size:13px}#fs2 td,#fs2 th{padding:8px 0 8px 6px}#fs2 td:nth-child(2),#fs2 th{white-space:normal}#fs2 td:first-child,#fs2 th:first-child{padding-left:0}.stats{grid-template-columns:repeat(2,1fr)}.box button{padding:0 18px}.box input{font-size:17px;padding:12px 14px}.rul td:nth-child(4),.rul th:nth-child(4){display:none}.bar{min-width:90px}.shop{grid-template-columns:1fr}.shop div+div{border-left:0;border-top:1px solid var(--line);padding-left:0}.panel{padding:18px}.two{font-size:15px}.two th{white-space:normal}.two td,.two th{padding-right:8px}}
 #ch{text-align:left}@media(max-width:640px){#gr.cg th:nth-child(3),#gr.cg td:nth-child(3){display:table-cell}#gr.cg th:nth-child(n+5),#gr.cg td:nth-child(n+5){display:none}#gr td.wy{min-width:6em;padding-right:0}}
+.cin{display:flex;flex-wrap:wrap;gap:10px 18px;margin:12px 0;align-items:flex-end}.cin label{font-size:15px;color:var(--mut)}.cin input{display:block;margin-top:4px;font:inherit;font-size:18px;width:8em;padding:8px 10px;border:1px solid #7b878d;border-radius:6px;color:var(--ink);background:#fff}#cit{display:block;width:100%;box-sizing:border-box;font:16px/1.6 ui-monospace,Consolas,monospace;padding:10px 12px;border:1px solid #7b878d;border-radius:6px;color:var(--ink);background:#fff}#c3 td:first-child,#ct td:first-child{white-space:normal}#c3 td small,#ct td small{display:block;color:var(--mut)}@media(max-width:640px){#c3 th,#c3 td,#ct th,#ct td{font-size:14px;padding-right:8px}#c3 th,#ct th{white-space:normal}.tabs a{padding:8px 8px}}
 </style>
 </head>
 <body>
 <header><div><div class="lang" id="lang" role="group" aria-label="语言 / Language"><button data-l="zh" lang="zh-CN">中文</button><button data-l="en" lang="en">English</button></div><h1 data-en="Is this stock expensive?">这只股票贵不贵？</h1><p data-en="<span class='n'></span> US-listed companies, updated every week. We pick the measure that suits each industry, then compare each stock with its own past."><span class="n"></span> 家美股公司，每周自动更新。先按行业选对尺子，再跟它自己的过去比。</p></div></header>
 <div class="find" role="search"><div><form class="box" id="form"><input id="q" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list"><button data-en="Search">搜索</button></form><ul id="sug" role="listbox" hidden></ul></div></div>
-<nav class="tabs" id="tabs"><div><a href="?v=co" data-v="co" data-en="Company">看一家公司</a><a href="?v=list" data-v="list" data-en="All stocks">全部公司</a><a href="?v=how" data-v="how" data-en="Method">方法说明</a></div></nav>
+<nav class="tabs" id="tabs"><div><a href="?v=co" data-v="co" data-en="Company">看一家公司</a><a href="?v=list" data-v="list" data-en="All stocks">全部公司</a><a href="?v=cons" data-v="cons" data-en="Consensus">共识对比</a><a href="?v=how" data-v="how" data-en="Method">方法说明</a></div></nav>
 <main>
 
 <section id="v-co">
@@ -110,6 +111,19 @@ html[lang=en] body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,s
 <div class="scroll" id="alw"><table class="num" id="all"><thead><tr><th data-en="Company">公司</th><th data-en="On past year">按过去算</th><th data-en="On next year">按未来算</th><th data-en="Price">股价</th><th data-en="Measure">尺子</th><th data-en="Multiple (past year)">倍数（按过去）</th><th data-en="Forward P/E">未来市盈率</th><th data-en="Fair range (past year)">合理区间（按过去）</th><th data-en="Price vs. range (past year)">比区间（按过去）</th></tr></thead><tbody></tbody></table></div>
 <p style="margin-top:14px"><button class="more" id="am"></button></p>
 <p style="margin-top:14px"><a href="data/latest.csv" data-csv="latest" data-en="Download latest data" download>下载最新数据</a>　<a href="data/history.csv" data-csv="history" data-en="Download full history" download>下载全部历史数据</a></p>
+</section>
+<section id="v-cons" hidden>
+<h2 data-en="Market consensus, company guidance and our estimate">市场共识、公司指引、本站估算放在一起看</h2>
+<p data-en="Consensus is what analysts expect on average. This site does not publish it, because that data is usually licensed. Paste in figures you are allowed to view and they line up with the other two.">市场共识是分析师预期的平均数。这类数据通常有授权限制，本站不提供。把你有权查看的数字贴进来，就能和另外两个数放在一起比。</p>
+<p class="note" data-en="<strong>Only you can see it.</strong> The figures stay in this browser on this device and are never uploaded. Clearing browser data erases them, so export a copy now and then."><strong>只有你看得到。</strong>数字只存在这台设备的这个浏览器里，不上传。清除浏览器数据后会丢，记得隔一阵导出一份。</p>
+<h3 data-en="Paste figures">批量录入</h3>
+<p class="mut" id="cih"></p>
+<textarea id="cit" rows="5" spellcheck="false" autocomplete="off"></textarea>
+<p><button class="more" id="cib" data-en="Save">保存</button> <button class="more" id="cie" data-en="Export a copy">导出备份</button></p>
+<p id="cim" class="mut" role="status"></p>
+<h3 data-en="Comparison">对比表</h3>
+<p class="mut" id="ctn"></p>
+<div class="scroll"><table class="num" id="ct"><thead></thead><tbody></tbody></table></div>
 </section>
 <section id="v-how" hidden>
 <h2 data-en="Think of a stock as a small shop">先把股票想成一家小店</h2>
@@ -261,7 +275,7 @@ function hist(t){
 function fcast(t,x){
  const f=hasFC?FC.c[t]:null;if(!f||fcOld(t,x)&&x.f)return est(t,x);const old=fcOld(t,x),e=f.eps,bad=e[0]<=0||x.p/e[1]>100;
  return`<h3 id="fch">${T('未来一年能赚多少','What it may earn next year')}</h3>`+(old?`<p class="note">${T('<strong>待更新。</strong>公司出了新财报或股价变化太大，下面是旧预测，先别用。','<strong>Update due.</strong> The company has reported since, or the price has moved a lot. What follows is the old forecast, so do not rely on it.')}</p>`:
- `<p class="mut">${T(`这是本站的预测，不是公司指引，做于 ${FC.made}，覆盖 ${f.end} 之后的四个季度。`,`This is our own forecast, not company guidance. It was made on ${FC.made} and covers the four quarters after ${f.end}.`)}${T('公司页最上面“按未来一年算”用的是中间档。',' The next-year verdict at the top uses the middle case.')}</p><div class="case">${[[T('保守','Cautious'),e[0]],[T('中间','Middle'),e[1]],[T('乐观','Hopeful'),e[2]]].map(([n,v])=>`<div><span>${n}</span><b>${m(v)}</b><span>${bad?'':`${T("市盈率","P/E")} <span style="white-space:nowrap">${mu(x.p/v)}</span>`}</span></div>`).join('')}</div>${bad?`<p class="mut">${T('利润太薄，市盈率参考意义不大。','Profits are too thin for the P/E to mean much.')}</p>`:''}`)+`<div id="fs1"></div><details id="fd" data-t="${t}"><summary>${T('看假设和依据','See the assumptions and sources')}</summary><div id="fs2"></div></details>`;
+ `<p class="mut">${T(`这是本站的预测，不是公司指引，做于 ${FC.made}，覆盖 ${from(t,x)} 之后的四个季度。`,`This is our own forecast, not company guidance. It was made on ${FC.made} and covers the four quarters after ${from(t,x)}.`)}${T('公司页最上面“按未来一年算”用的是中间档。',' The next-year verdict at the top uses the middle case.')}</p><div class="case">${[[T('保守','Cautious'),e[0]],[T('中间','Middle'),e[1]],[T('乐观','Hopeful'),e[2]]].map(([n,v])=>`<div><span>${n}</span><b>${m(v)}</b><span>${bad?'':`${T("市盈率","P/E")} <span style="white-space:nowrap">${mu(x.p/v)}</span>`}</span></div>`).join('')}</div>${bad?`<p class="mut">${T('利润太薄，市盈率参考意义不大。','Profits are too thin for the P/E to mean much.')}</p>`:''}`)+`<div id="fs1"></div><details id="fd" data-t="${t}"><summary>${T('看假设和依据','See the assumptions and sources')}</summary><div id="fs2"></div></details>`;
 }
 // 没有逐家预测的公司：公司指引或本站模型
 function est(t,x){
@@ -274,7 +288,8 @@ function est(t,x){
  const rm=x.k==='F'?T('这家看每股营运资金。把本站收录的房地产信托 2022 年以来的记录放在一起，之后一年营运资金的变化，中间一半落在“偏低”到“偏高”之间。这不是公司自己的指引。','For this trust we use FFO per share. Across the property trusts we cover, the middle half of next-year FFO changes since 2022 fell between low and high. This is not the company’s own guidance.'):T('房地产信托看每股经营现金流。历史上，同类公司之后一年的现金流变化，中间一半落在“偏低”到“偏高”之间。','For real estate trusts we use operating cash flow per share. Historically, the middle half of next-year changes in this industry fell between low and high.');
  const src=g?`<p>${T('来源：','Source: ')}<strong>${T(...SRC[r.src])}</strong> · <a href="${g.u}" rel="noopener">${T(`${g.d} 的公告`,`release of ${g.d}`)}</a></p><ul>${g.x.map(a=>`<li>${T(a[0],a[1])}</li>`).join('')}</ul>${r.src==='q'&&!c?`<details><summary>${T('模型怎么估算','How the model works')}</summary><p class="mut">${model}</p></details>`:''}`
   :`<p>${T('来源：','Source: ')}<strong>${T(...SRC.m)}</strong>${T('。公司最近的业绩公告里，没有找到可以直接用的每股盈利指引。','. We found no usable per-share guidance in the latest earnings release.')}</p><p class="mut">${c?rm:model}</p>`;
- return h+`<p class="mut">${T(`${x.end} 之后四个季度合计的${what}。过去四季是 ${m(ago)}，中间值比它${e[1]>=ago?'高':'低'} ${Math.abs((e[1]/ago-1)*100).toFixed(0)}%。`,`Total ${what} over the four quarters after ${x.end}. The past four quarters came to ${m(ago)}; the middle figure is ${Math.abs((e[1]/ago-1)*100).toFixed(0)}% ${e[1]>=ago?'higher':'lower'}.`)}</p>`+box+src;
+ const fl4=g&&g.f&&!c?`<p class="note">${T(`<strong>这家的盈利正在快速上升，中间值可能偏低。</strong>最近四季大体一季比一季高，公司预计下一季还会更高。但再往后几季公司没给数，上面是按往年的规律估的，比下一季低不少。如果后几季都保持下一季的水平，四季合计约 ${m(g.f)}，市盈率 ${mu(x.p/g.f)}。这只是一种假设：过去同样情况的例子很少，证明不了哪个更准。`,`<strong>Earnings here are rising fast, so the middle figure may be too low.</strong> The past four quarters mostly climbed one after another, and the company expects the next to be higher still. It gave no figures beyond that, so the later quarters above follow past patterns and sit well below the next one. If they all held at the next quarter’s level, the total would be about ${m(g.f)}, a P/E of ${mu(x.p/g.f)}. This is only a what-if: there are too few past cases like this to show which is closer.`)}</p>`:'';
+ return h+`<p class="mut">${T(`${x.end} 之后四个季度合计的${what}。过去四季是 ${m(ago)}，中间值比它${e[1]>=ago?'高':'低'} ${Math.abs((e[1]/ago-1)*100).toFixed(0)}%。`,`Total ${what} over the four quarters after ${x.end}. The past four quarters came to ${m(ago)}; the middle figure is ${Math.abs((e[1]/ago-1)*100).toFixed(0)}% ${e[1]>=ago?'higher':'lower'}.`)}</p>`+box+fl4+src;
 }
 function fctext(t,x){
  if(!$('fd'))return;const put=()=>{if(cur!==t||!$('fd'))return;const[a,b]=FCT[t],old=fcOld(t,x);$('fs1').innerHTML=old?'':a;$('fs2').innerHTML=(old?a:'')+b;
@@ -282,19 +297,87 @@ function fctext(t,x){
   const w=$('fs2').querySelector('[data-pe]');if(w)[FC.c[t].past,...FC.c[t].eps].forEach((e,i)=>w.cells[i+1].innerHTML=old?'—':e<=0?T('亏损','Loss'):`<strong>${mf(x.p/e)}</strong>`)};
  need('../forecast/'+t).then(put).catch(()=>{if(cur===t&&$('fd'))$('fs2').innerHTML=fail()});
 }
+// 把截止日换成月份。财季结束日常差几天，往前挪 12 天再取月份；k 是往后几个月
+const ym=(d,k)=>{const z=new Date(Date.parse(d.length<8?d+'-28':d)-(d.length<8?0:12*864e5));return new Date(Date.UTC(z.getUTCFullYear(),z.getUTCMonth()+k,1))};
+const span=(d,a,b)=>{const p=ym(d,a),q=ym(d,b),f=(z,y)=>T(`${y?z.getUTCFullYear()+' 年 ':''}${z.getUTCMonth()+1} 月`,z.toLocaleString('en',{month:'short',year:'numeric',timeZone:'UTC'}));return f(p,1)+T('到 ',' to ')+f(q,p.getUTCFullYear()!==q.getUTCFullYear())};
 // 同一个股价，用不同的盈利算市盈率
 const fpe=(t,x)=>x.f&&x.f.e[1]>0?x.p/x.f.e[1]:null;
 const mf=v=>v>100?T('利润太薄','Thin profit'):mu(v);
+// 未来四季从哪天之后算起。逐家预测偶尔已经用上还没进数据库的年报，那时取预测自己的起点
+const from=(t,x)=>{const f=hasFC&&FC.c[t]&&!fcOld(t,x)?FC.c[t]:null;return f?f.end.split(',').pop():x.end};
+// 未来四季（本站口径）nx，和公司调整后口径一年差多少 gp；ok 表示口径差有依据
+function adjn(t,x){
+ const a=typeof ADJ==='undefined'?null:ADJ[t],j=a&&a[0]>=x.end&&a[2]!==1&&a[2]!==3?a:null,f=!hasFC||!FC.c[t]||fcOld(t,x)?null:FC.c[t],g=typeof GD!=='undefined'&&x.f&&x.f.src!=='f'&&x.f.src!=='m'?GD[t]:f&&typeof GF!=='undefined'&&GF[t]&&f.end.includes(GF[t].end)?GF[t]:null;
+ return{g,gp:reit(x)?0:j?j[1]-(f?f.past:x.ex[6]):g&&g.k||0,nx:f?f.eps[1]:x.f&&!reit(x)?x.f.e[1]:0,ok:!!(j||g&&g.k)};
+}
+// 市场共识：只存在浏览器里。CS[代码]=[[录入日期, 本财年, 下一财年, 本财年截止年月],…]，旧的在前
+let CS={};try{const o=JSON.parse(localStorage.getItem('cons')||'{}');for(const t in o)if(byT[t]&&Array.isArray(o[t])){const a=o[t].filter(r=>Array.isArray(r)&&/^\d{4}-\d\d-\d\d$/.test(r[0])&&Number.isFinite(r[1])&&Number.isFinite(r[2])&&/^\d{4}-\d\d$/.test(r[3]));if(a.length)CS[t]=a}}catch(_){}
+const csave=()=>{try{localStorage.setItem('cons',JSON.stringify(CS));return true}catch(_){return false}};
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const ymi=z=>z.getUTCFullYear()*12+z.getUTCMonth(),yms=n=>`${Math.floor(n/12)}-${String(n%12+1).padStart(2,'0')}`,iym=s=>+s.slice(0,4)*12+ +s.slice(5,7)-1;
+// 财报里取不到财年截止月的公司，月份来自证监会的公司资料；金融公司没列出的都是 12 月
+const FYE={"RY":10,"TTE":12,"TD":10,"RJF":9,"AFRM":6,"BEN":9,"APA":12,"JEF":11,"HLI":3,"BMNR":8,"HLNE":3,"OKLO":12,"VKTX":12,"QS":12,"GEF":9,"WOLF":6,"TMC":12,"ASTL":3};
+// 本财年：最近一份财报之后那个季度所在的财年。k 是还没公布的月数；财年月份不确定时返回 null
+function fy1(t,x){
+ const g=typeof GD!=='undefined'&&GD[t]&&GD[t].a||typeof GF!=='undefined'&&GF[t]&&GF[t].a,h=x.ex.slice(10).find(a=>Array.isArray(a)&&a.length>1&&Array.isArray(a[0])&&/^\d{4}-/.test(a[0][0])),M=g?iym(g[0][1])%12:h?ymi(ym(h[1][0],0))%12:FYE[t]?FYE[t]-1:['银行','保险','金融服务'].includes(DB.co[t][2])?11:null;
+ if(M==null)return null;const q=ymi(ym(from(t,x),0)),k=((M-q)%12+12)%12||12;return{k,e:yms(q+k),n:yms(q+k+12)};
+}
+function cons(t,x){
+ const y=fy1(t,x),{g,gp,nx,ok}=adjn(t,x),h=CS[t]||[],l=h[h.length-1],cur1=l&&y&&l[3]===y.e?l:null,p=cur1&&h.slice(0,-1).reverse().find(r=>r[3]===y.e),n=cur1?(y.k*cur1[1]+(12-y.k)*cur1[2])/12:null;
+ const G=e=>{const r=g&&g.a&&g.a.find(r=>Math.abs(iym(r[1])-iym(e))<2);return r?[r[2],r[3],r[4]]:null};
+ return{y,g,gp,ok,l,c:cur1,p,n,our:nx?nx+gp:null,g1:y&&G(y.e),g2:y&&G(y.n)};
+}
+const gap2=(a,b)=>a!=null&&b>0?(a/b-1)*100:null,hl=v=>Math.abs(v)<.5?T('基本一样','about the same'):T(`${v>0?'高':'低'} ${Math.abs(v).toFixed(0)}%`,`${Math.abs(v).toFixed(0)}% ${v>0?'higher':'lower'}`),pp=(p,e)=>e==null?'':e>0?mf(p/e):T('亏损','Loss');
+function three(t,x){
+ if(reit(x))return mine(x);const c=cons(t,x),y=c.y;if(!y)return mine(x);
+ const cell=(v,s)=>v==null?'—':`<strong>${m(v)}</strong><small>${s||pp(x.p,v)}</small>`,gc=a=>a?cell((a[0]+a[1])/2,a[2]?T('公司说至少','at least'):a[0]===a[1]?'':rg(a[0],a[1])):'—',C1=c.c,V1=C1?C1[1]:null,V2=C1?C1[2]:null;
+ const row=(a,b,o,p,q)=>`<tr><td>${a}<small>${b}</small></td><td>${o}</td><td>${p}</td><td>${q}</td></tr>`,L3=[];
+ const Z=i=>{const s=c['g'+i];c.gw=s[2]?'给的下限':s[0]===s[1]?'':'的中点';c.gx=s[2]?' (a minimum)':s[0]===s[1]?'':' at its midpoint'};
+ const a=c.g1&&gap2((c.g1[0]+c.g1[1])/2,V1),b=c.g2&&gap2((c.g2[0]+c.g2[1])/2,V2),o=gap2(c.our,c.n);
+ if(a!=null)Z(1),L3.push(T(`<strong>公司指引和共识。</strong>本财年，公司指引${c.gw}和共识比，${hl(a)}。`,`<strong>Guidance and consensus.</strong> For this fiscal year guidance${c.gx} is ${hl(a)}${Math.abs(a)<.5?' as':' than'} consensus.`));
+ if(b!=null)Z(2),L3.push(T(`下一财年，公司指引${c.gw}和共识比，${hl(b)}。`,`For the next fiscal year guidance${c.gx} is ${hl(b)}${Math.abs(b)<.5?' as':' than'} consensus.`));
+ if(o!=null)L3.push(T(`<strong>本站估算和共识。</strong>未来四季，本站的中间值和共识比，${hl(o)}。`,`<strong>Our estimate and consensus.</strong> For the next four quarters our middle figure is ${hl(o)}${Math.abs(o)<.5?' as':' than'} consensus.`)+(Math.abs(o)<10?'':[c.ok?'':T('可能只是口径不同：本站把员工股票算成成本，共识常常不算，而这家没有数据可以折算。',' This may only be a difference in basis: we count employee stock as a cost, consensus often does not, and we have no data to convert this company.'),c.g&&c.g.f&&o<0?T('这家盈利正在快速上升，本站后几季按往年规律估，可能偏低。',' Earnings here are rising fast, and our later quarters follow past patterns, so ours may be low.'):'',T('也要看共识假设了多高的增长。',' Also check how much growth consensus assumes.')].join('')));
+ if(C1&&V1>0&&V2!=null)L3.push(T(`<strong>共识假设的增长。</strong>下一财年和本财年比，${hl(gap2(V2,V1))}。`,`<strong>Growth in the consensus.</strong> The next fiscal year is ${hl(gap2(V2,V1))}${Math.abs(gap2(V2,V1))<.5?' as':' than'} this one.`));
+ if(c.p)L3.push([[1,'本财年','This fiscal year'],[2,'下一财年','Next fiscal year']].map(([i,z,e])=>{const v=gap2(C1[i],c.p[i]);return v==null?'':T(`${z}${Math.abs(v)<.05?'没变':(v>0?'上调 ':'下调 ')+Math.abs(v).toFixed(1)+'%'}`,`${e}: ${Math.abs(v)<.05?'unchanged':(v>0?'up ':'down ')+Math.abs(v).toFixed(1)+'%'}`)}).filter(Boolean).reduce((s,v,i)=>s+(i?T('，','; '):'')+v,T(`<strong>共识变了多少。</strong>和 ${c.p[0]} 录的比，`,`<strong>Change in consensus.</strong> Since ${c.p[0]}: `))+T('。','.'));
+ return`<h3 id="c3h">${T('市场共识、公司指引、本站估算','Consensus, guidance and our estimate')}</h3><p class="mut">${T('都尽量换成公司调整后的口径，好直接比。小字是按现价算的市盈率，或公司给的范围；“—”表示没有这项数据，比如公司没给全年指引。','All put on the company’s adjusted basis where possible, so they can be compared. The small print is the P/E at today’s price, or the range the company gave. A dash means there is no figure, for instance because the company gave no full-year guidance.')}</p>
+<div class="scroll"><table class="num" id="c3"><thead><tr><th>${T('时间段','Period')}</th><th>${T('市场共识','Consensus')}</th><th>${T('公司指引','Guidance')}</th><th>${T('本站估算','Ours')}</th></tr></thead><tbody>${row(T('本财年','This fiscal year'),span(y.e,-11,0),cell(V1),gc(c.g1),'—')}${row(T('下一财年','Next fiscal year'),span(y.n,-11,0),cell(V2),gc(c.g2),'—')}${row(T('未来四季','Next four quarters'),span(from(t,x),1,12),cell(c.n),'—',c.our==null?'—':cell(c.our,pp(x.p,c.our)+(c.ok?'':T('，本站口径',', our basis'))))}</tbody></table></div>
+${L3.length?`<ul>${L3.map(s=>`<li>${s}</li>`).join('')}</ul>`:''}${c.l&&!C1?`<p class="note">${T(`你在 ${c.l[0]} 录过共识，但公司的财年已经换了，请按上面的月份重新填。`,`You saved consensus figures on ${c.l[0]}, but the company has moved to a new fiscal year. Please enter them again for the months above.`)}</p>`:''}
+<div class="mine"><strong>${T('填入你看到的市场共识（每股盈利，美元）','Enter the consensus you have seen (earnings per share, US dollars)')}</strong><div class="cin"><label>${T('本财年，到 ','This fiscal year, to ')}${y.e}<input id="c1" type="number" inputmode="decimal" step="any" autocomplete="off" value="${V1??''}"></label><label>${T('下一财年，到 ','Next fiscal year, to ')}${y.n}<input id="c2" type="number" inputmode="decimal" step="any" autocomplete="off" value="${V2??''}"></label><button class="more" data-cs>${T('保存','Save')}</button>${c.l?`<button class="link" data-cx>${T('清除这家','Clear')}</button>`:''}</div><p id="cm" class="mut" role="status">${C1?T(`${C1[0]} 录入。`,`Saved ${C1[0]}. `):''}${T(`只存在你的浏览器里，不上传，别人看不到。共识的“未来四季”按月份折算：本财年占 ${y.k} 个月，下一财年占 ${12-y.k} 个月。这是粗算，没有考虑淡旺季。`,`Kept only in your browser and never uploaded. Consensus for the next four quarters is weighted by month: ${y.k} from this fiscal year and ${12-y.k} from the next. This is rough and ignores seasonality.`)} <button class="link" data-cv>${T('批量录入和总表','Paste many and compare')}</button></p></div>`;
+}
+function cput(t,a,b,d,e){const h=(CS[t]||[]).filter(r=>r[0]!==d);h.push([d,a,b,e]);CS[t]=h.sort((p,q)=>p[0]<q[0]?-1:1).slice(-60)}
+function ctab(){
+ $('cih').innerHTML=T('每行一家：代码, 本财年每股盈利, 下一财年每股盈利。例如 <code>XYZ, 1.23, 1.45</code>。本财年指最近一份财报之后那个季度所在的财年，每家的起止月份在公司页上。房地产信托看 FFO，这里不收。','One company per line: ticker, this fiscal year’s EPS, next fiscal year’s EPS. For example <code>XYZ, 1.23, 1.45</code>. This fiscal year is the one containing the quarter after the latest report; each company page shows its months. Property trusts are judged on FFO, so they are not accepted here.');
+ $('cit').setAttribute('aria-label',T('批量录入市场共识','Paste consensus figures'));
+ const a=Object.keys(CS).map(t=>[t,byT[t],cons(t,byT[t])]).sort((p,q)=>(q[1].cap||0)-(p[1].cap||0)),z=v=>v==null?'—':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(0)+'%';
+ $('ctn').textContent=a.length?T(`共 ${a.length} 家。百分比都是跟共识比。“共识变化”看的是下一财年，跟上一次录的比。`,`${a.length} ${a.length===1?'company':'companies'}. Percentages are measured against consensus. “Change” is for the next fiscal year, against your previous entry.`):T('还没有录入。','Nothing saved yet.');
+ $('ct').tHead.innerHTML=a.length?`<tr>${[T('公司','Company'),T('共识，未来四季','Consensus, next four quarters'),T('公司指引（本财年）','Guidance (this fiscal year)'),T('本站估算（未来四季）','Ours (next four quarters)'),T('共识变化','Change')].map(s=>`<th>${s}</th>`).join('')}</tr>`:'';
+ $('ct').tBodies[0].innerHTML=a.map(([t,x,c])=>`<tr><td><button class="link" data-t="${t}">${nm(t)}</button> <span class="mut">${t}</span></td>${c.c?`<td><strong>${m(c.n)}</strong><small>${pp(x.p,c.n)}</small></td><td>${z(c.g1&&gap2((c.g1[0]+c.g1[1])/2,c.c[1]))}</td><td>${z(gap2(c.our,c.n))}${c.our!=null&&!c.ok?`<small>${T('口径可能不同','basis may differ')}</small>`:''}</td><td>${c.p?z(gap2(c.c[2],c.p[2])):'—'}</td>`:`<td colspan="4">${T('财年已换，请重新填','New fiscal year, enter again')}</td>`}</tr>`).join('');
+}
+function cimp(){
+ const bad=[];let n=0;$('cit').value.split(/\r?\n/).forEach((s,i)=>{if(!s.trim())return;const w=s.trim().split(/[\s,，;；]+/).filter(Boolean),t=(w[0]||'').toUpperCase().replace('.','-'),x=byT[t],num=v=>/^[-−]?\$?\d*\.?\d+$/.test(v||'')?+v.replace('−','-').replace('$',''):NaN,a=num(w[1]),b=num(w[2]),y=x&&!reit(x)&&fy1(t,x),old=w.length===5&&/^\d{4}-\d\d-\d\d$/.test(w[3])&&/^\d{4}-\d\d$/.test(w[4]);
+  if(!y||!isFinite(a)||!isFinite(b)||w.length!==3&&!old){bad.push(i+1);return}cput(t,a,b,old?w[3]:today(),old?w[4]:y.e);n++});
+ const ok=csave();$('cim').textContent=ok?T(`存好 ${n} 行。`,`Saved ${n} ${n===1?'line':'lines'}.`)+(bad.length?T(`第 ${bad.join('、')} 行没存：代码不对、格式不对，或者是房地产信托。`,` Not saved: line ${bad.join(', ')}. The ticker or format is wrong, or it is a property trust.`):''):T('浏览器不让保存，关掉这个页面就会丢。','Your browser blocked saving, so this will be lost when you close the page.');
+ if(!bad.length&&n)$('cit').value='';ctab();show(cur);
+}
+function cexp(){const s=Object.entries(CS).flatMap(([t,h])=>h.map(r=>[t,r[1],r[2],r[0],r[3]].join(','))).join('\n');if(!s){$('cim').textContent=T('还没有可以导出的数字。','There is nothing to export yet.');return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s+'\n'],{type:'text/plain'}));a.download=`consensus-${today()}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3);$('cim').textContent=T('已导出。要恢复，把文件内容整段贴进上面再保存。','Exported. To restore, paste the file’s contents above and save.')}
 function pes(t,x){
  const a=typeof ADJ==='undefined'?null:ADJ[t],j=a&&a[0]>=x.end?a:null,f=!hasFC||!FC.c[t]||fcOld(t,x)?null:FC.c[t],[raw,sb,,,,,e]=x.ex;
  const an=DB.co[t][3]===1,ed=d=>T(`（截至 ${d}）`,` (through ${d})`),past=an?T('最近一年','Past year'):T('过去四季','Past four quarters'),R=[],q=v=>v>0?x.p/v:null;
  R.push([past+T('，财报原数',', as reported')+ed(x.end),raw,T('什么都不剔除，一次性的收益和损失都在里面。','Nothing taken out. One-time gains and losses are included.')]);
  R.push([past+T('，剔除一次性损益',', excluding one-time items'),e,T('本站用这个。员工股票算成本。','The one we use. Employee stock counts as a cost.')+(x.items.some(v=>Math.abs(v)>=.0005)?'':T('程序没有找到可以剔除的项目，不代表一定没有。',' We found nothing to take out, which does not prove there was nothing.'))+(DB.co[t][3]?T('按今天的汇率换算。',' Converted at today’s exchange rate.'):'')]);
  if(sb)R.push([past+T('，再不算员工股票',', also leaving out employee stock'),e+sb,T(`粗算，没算税的影响。公司一年发了每股约 ${m(sb)} 的股票给员工。`,`A rough figure that ignores tax. The company gave employees about ${m(sb)} of stock per share over the year.`)]);
- if(j)R.push([past+T('，公司自己调整后',', adjusted by the company')+ed(j[0]),j[1],[T('公司自己定的口径，通常不算员工股票和收购摊销。','The company’s own definition. It usually leaves out employee stock and acquisition costs.'),T('公司自己定的口径，不算员工股票，还包含投资收益。','The company’s own definition. It leaves out employee stock and includes investment gains.'),T('公司自己定的口径，已经把员工股票算成成本。','The company’s own definition. It does count employee stock as a cost.')][j[2]]+` <a href="${j[3]}" rel="noopener">${/slides/.test(j[3])?T('公司幻灯片','Company slides'):T('公告','Release')}</a>`]);
- if(f)R.push([T('未来四季，本站预测','Next four quarters, our forecast'),f.eps[1],T(`预测的中间档，不一定准。员工股票算成本。`,`The middle case of our forecast. It may be wrong. Employee stock counts as a cost.`)+` <button class="link" data-fd>${T('看假设','Assumptions')}</button>`]);
+ if(j)R.push([past+T('，公司自己调整后',', adjusted by the company')+ed(j[0]),j[1],[T('公司自己定的口径，通常不算员工股票和收购摊销。','The company’s own definition. It usually leaves out employee stock and acquisition costs.'),T('公司自己定的口径，不算员工股票，还包含投资收益。','The company’s own definition. It leaves out employee stock and includes investment gains.'),T('公司自己定的口径，已经把员工股票算成成本。','The company’s own definition. It does count employee stock as a cost.'),T('公司自己定的口径。收购在研药的费用也算进去了，本站把它当一次性的去掉，所以公司的数更低。','The company’s own definition. It includes the cost of buying drugs still in development, which we treat as one-time, so its figure is lower.')][j[2]]+` <a href="${j[3]}" rel="noopener">${/slides/.test(j[3])?T('公司幻灯片','Company slides'):T('公告','Release')}</a>`]);
+ // 逐家预测用的过去一年，和上面剔除一次性后的数不同时，单列一行，和未来那行直接可比
+ const same=f&&f.past>0&&e>0&&Math.abs(f.past/e-1)>.02;
+ const dup=same&&j&&Math.abs(j[1]/f.past-1)<.01;
+ if(same&&!dup)R.push([past+T('，和本站预测同一种算法',', on the same basis as our forecast')+ed(x.end),f.past,T('下一行的预测要跟这一行比。做预测时，按这家公司的情况另外去掉了一些项目，税率或汇率也可能不同，所以和上面的数不一样。','Compare the forecast below with this row. For the forecast we removed some further items for this company, and the tax or exchange rate may differ, so it does not match the figures above.')]);
+ if(f)R.push([T('未来四季，本站预测','Next four quarters, our forecast'),f.eps[1],T(`预测的中间档，不一定准。员工股票算成本。`,`The middle case of our forecast. It may be wrong. Employee stock counts as a cost.`)+(dup?T('要看涨了多少，跟“公司自己调整后”那一行比，两行是同一种算法。',' To see the growth, compare it with the “adjusted by the company” row, which is on the same basis.'):'')+` <button class="link" data-fd>${T('看假设','Assumptions')}</button>`]);
  if(!f&&x.f&&!reit(x))R.push([T('未来四季','Next four quarters')+T(`，${SRC[x.f.src][0]}`,`, ${SRC[x.f.src][1].toLowerCase()}`),x.f.e[1],T('估算的中间值，不一定准。','The middle estimate. It may be wrong.')]);
- return`<h3 id="peh">${T('市盈率：用哪一种盈利算','P/E: which earnings are used')}</h3><p class="mut">${T('盈利的算法不同，市盈率会差很多。和别处的数字比较时，先看是不是同一种。','The P/E changes a lot with the definition of earnings. Before comparing with another source, check that both use the same one.')}</p><div class="scroll"><table class="pe"><thead><tr><th>${T('用哪种盈利','Earnings used')}</th><th>${T('每股盈利','Per share')}</th><th>${T('市盈率','P/E')}</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r[0]}<br><span class="mut">${r[2]}</span></td><td>${m(r[1])}</td><td><strong>${r[1]>0?mf(q(r[1])):T('亏损','Loss')}</strong></td></tr>`).join('')}</tbody></table></div>`+(f&&e>0&&f.past>0&&Math.abs(f.past/e-1)>.02?`<p class="mut">${T(`预测里写的“过去一年”是 ${m(f.past)}，和上表的 ${m(e)} 不同：那里是为了和未来比较，按该公司的情况单独剔除了一次性项目，或用了各季的汇率。`,`The forecast shows ${m(f.past)} for the past year, not ${m(e)}. To compare with next year, it removes one-time items case by case for this company, or uses each quarter’s exchange rate.`)}</p>`:'');
+ // 公司自己的口径：未来四季折过去，再列公司给的财年指引，方便和别处的预期比
+ const {g,gp,nx}=adjn(t,x);
+ if(nx>0&&gp>.02*nx)R.push([T('未来四季，折成公司调整后的口径（粗算）','Next four quarters, on the company’s adjusted basis (rough)'),nx+gp,T(`在上一行的数上，加回公司口径和本站的差，一年约 ${m(gp)}。公司口径常常不算员工股票、收购摊销等成本。别处的预期多半是这种口径，要比就用这一行。`,`The row above plus the gap between the company’s basis and ours, about ${m(gp)} a year. The company’s basis often leaves out employee stock, acquisition costs and the like. Most estimates elsewhere use this basis, so compare them with this row.`)]);
+ if(g&&g.a)g.a.forEach(([y,d,a,b,w])=>R.push([T(`公司预计的 ${y} 财年，公司调整后的口径（${span(d,-11,0)}）`,`Company guidance for fiscal ${y}, adjusted (${span(d,-11,0)})`),(a+b)/2,T(`公司给的是${w?'至少':''} ${a===b?m(a):rg(a,b)}${a===b?'':'，这里取中点'}。里面有些月份可能已经过去。`,`The company gave ${w?'at least ':''}${a===b?m(a):rg(a,b)}${a===b?'':'; this is the midpoint'}. Some of these months may already have passed.`)+` <a href="${g.u}" rel="noopener">${T('公告','Release')}</a>`]));
+ return`<h3 id="peh">${T('市盈率：用哪一种盈利算','P/E: which earnings are used')}</h3><p class="mut">${T('盈利的算法不同，市盈率会差很多。和别处的数字比较时，先看是不是同一种，再看是不是同一段时间。','The P/E changes a lot with the definition of earnings. Before comparing with another source, check that both use the same one and cover the same months.')}</p>${an?'':`<p class="mut">${T(`这里的过去四季是 ${span(x.end,-11,0)}，未来四季是 ${span(from(t,x),1,12)}。别处写的“2026 年”“2027 年”预期，一般按自然年或公司的财年算，月份不同，不能直接比。`,`Here the past four quarters are ${span(x.end,-11,0)} and the next four are ${span(from(t,x),1,12)}. Estimates labelled 2026 or 2027 elsewhere usually follow the calendar or fiscal year, so the months differ.`)}</p>`}<div class="scroll"><table class="pe"><thead><tr><th>${T('用哪种盈利','Earnings used')}</th><th>${T('每股盈利','Per share')}</th><th>${T('市盈率','P/E')}</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r[0]}<br><span class="mut">${r[2]}</span></td><td>${m(r[1])}</td><td><strong>${r[1]>0?mf(q(r[1])):T('亏损','Loss')}</strong></td></tr>`).join('')}</tbody></table></div>`;
 }
 // 按过去、按未来，两种结论并排
 function both(t,x,vd){
@@ -354,7 +437,8 @@ function own(t,x){
  if(o.length<2)return h+`<p class="mut">${T(`${DB.co[t][3]>1?'这家公司平时不发程序能读的季报，本站只人工补了最近四季，所以没有往年的数可以比。':'可以比的历史不到两年，或者中间拆分过业务，前后没法比。'}`,DB.co[t][3]>1?'This company’s quarterly reports are not machine-readable. We entered only the latest four quarters by hand, so there are no earlier years to compare.':'There are fewer than two comparable years, or the company split off a large business in between.')}</p>`;
  const s=pct,ch=(a,b)=>a==null||b==null?'—':a<=0?T('亏损','Loss'):b<=0?T('扭亏','Back to profit'):s((a/b-1)*100);
  const f=x.f,nx=g2(x),peN=pgn(x);
- const R=(f?[[T('未来四季（估算）','Next four quarters (est.)'),m(f.e[1]),nx==null?(f.e[1]>0?T('扭亏','Back to profit'):T('亏损','Loss')):s(nx),f.pe>0?mf(f.pe):'—']]:[]).concat(o.map((r,i)=>[r[0],r[1]==null?'—':m(r[1])+(r[3]&&r[3]!==3?' *':''),i+1<o.length&&r[3]!==1&&r[3]!==4&&!o[i+1][3]?ch(r[1],o[i+1][1]):'—',r[1]!=null&&r[1]<=0?T('亏损','Loss'):r[2]?mf(r[2]):'—']));
+ const sp=f&&f.src==='f'?FC.c[t].past:0,sm=sp>0&&o[0][1]>0&&Math.abs(sp/o[0][1]-1)>.02;
+ const R=(f?[[T('未来四季（估算）','Next four quarters (est.)'),m(f.e[1]),nx==null?(f.e[1]>0?T('扭亏','Back to profit'):T('亏损','Loss')):s(nx),f.pe>0?mf(f.pe):'—']]:[]).concat(sm?[[T('过去四季，和预测同一种算法','Past four quarters, forecast basis'),m(sp),'—',mf(x.p/sp)]]:[]).concat(o.map((r,i)=>[r[0],r[1]==null?'—':m(r[1])+(r[3]&&r[3]!==3?' *':''),i+1<o.length&&r[3]!==1&&r[3]!==4&&!o[i+1][3]?ch(r[1],o[i+1][1]):'—',r[1]!=null&&r[1]<=0?T('亏损','Loss'):r[2]?mf(r[2]):'—']));
  const n=o.length-1,a=o[0][1],lg=g6(x),g=g1(x),L=[],P=peg(x),yr=n-1,ab=v=>v>1000?T('超过 10 倍','more than tenfold'):p1(v),up=v=>v>=0?T('增长 ','grew '):T('下降 ','fell '),pm=o.slice(1).map(r=>r[2]).filter(v=>v>0&&v<300).sort((p,q)=>p-q),mid=pm.length>2?(pm[pm.length-1>>1]+pm[pm.length>>1])/2:null;
  if(lg!=null&&g!=null){const d=g-lg;L.push(T(`<strong>增长${d<-10?'比以前慢':d>10?'比以前快':'和以前差不多'}。</strong>之前 ${yr} 年，${un}平均每年${up(lg)}${ab(lg)}；最近一年${up(g)}${ab(g)}${nx!=null?`；未来四季的估算是${nx>=0?'增长':'下降'} ${ab(nx)}`:''}。`,`<strong>Growth is ${d<-10?'slower than before':d>10?'faster than before':'much as before'}.</strong> ${un} ${up(lg)}${ab(lg)} a year on average over the earlier ${yr} years and ${up(g)}${ab(g)} in the past year.${nx!=null?` The estimate for the next four quarters is ${nx>=0?'growth':'a fall'} of ${ab(nx)}.`:''}`));}
  else if(g!=null)L.push(T(`最近一年${un}${up(g)}${ab(g)}。更早的年份亏损过、有没核实的一次性项目，或者数据不够，所以不算平均增速。`,`${un} ${up(g)}${ab(g)} in the past year. Earlier years had losses, one-time items we have not checked, or missing data, so we give no average.`));
@@ -363,7 +447,7 @@ function own(t,x){
  const mo=x.ex[10];if(!c&&mo&&g!=null&&Math.abs(mo[1])>=.005){const[pg,sc]=mo;L.push(T(`<strong>增长从哪来。</strong>利润总额${pg>=0?'增长':'下降'} ${p1(pg*100)}，股数${sc<0?'减少':'增加'} ${p1(sc*100)}。${sc<0?'股数变少，每股分到的就多一些。':'股数变多，每股分到的就少一些。'}`,`<strong>Where the growth comes from.</strong> Total profit ${pg>=0?'grew':'fell'} ${p1(pg*100)}, and the share count ${sc<0?'fell':'rose'} ${p1(sc*100)}. ${sc<0?'Fewer shares means more profit for each one.':'More shares means less profit for each one.'}`))}
  const now=o[0][2];if(mid&&now)L.push(T(`<strong>市场给的倍数${now<.85*mid?'比以前低':now>1.15*mid?'比以前高':'和以前差不多'}。</strong>过去几年公布财报时，${mul}的中位数是 ${mu(mid)}，现在是 ${mu(now)}。`,`<strong>The multiple is ${now<.85*mid?'lower than before':now>1.15*mid?'higher than before':'about the same as before'}.</strong> At past results the median ${mul} was ${mu(mid)}. It is now ${mu(now)}.`));
  if(P&&!c){const q=lg>0?x.rul[0][0]/lg:null,z=z2;L.push(T(`<strong>市盈率 ÷ 增速是 ${z(P)}。</strong>用的是最近一年的增速。数越小，表示同样的增长付的价钱越少。${q?`换成之前 ${yr} 年的平均增速，是 ${z(q)}。`:''}${g>50?'最近一年涨得特别快，这种速度很难年年保持，所以这个数会偏低。':''}`,`<strong>P/E divided by growth is ${z(P)}.</strong> This uses the past year’s growth. A lower number means paying less for the same growth. ${q?`On the average growth of the earlier ${yr} years it is ${z(q)}.`:''}${g>50?' The past year was unusually fast and is hard to repeat, so this number looks lower than it should.':''}`));}
- if(f&&f.src==='f'&&nx!=null&&Math.abs(FC.c[t].past/a-1)>.01)L.push(T(`未来四季的增速，是跟预测表里的过去一年盈利 ${m(FC.c[t].past)} 比的。它和上表的 ${m(a)} 算法略有不同，所以直接用上表的数去算会差一点。`,`Next-year growth is measured against the past-year earnings in our forecast, ${m(FC.c[t].past)}. That is worked out slightly differently from the ${m(a)} in the table, so your own division may differ a little.`));
+ if(f&&f.src==='f'&&nx!=null&&Math.abs(FC.c[t].past/a-1)>.01)L.push(sm?T(`<strong>未来四季的增速跟哪个数比。</strong>跟“和预测同一种算法”那一行的 ${m(sp)} 比，不是跟 ${m(a)} 比。两个数去掉的项目、税率或汇率不同。`,`<strong>What next-year growth is measured against.</strong> It is the ${m(sp)} in the “forecast basis” row, not ${m(a)}. The two remove different items or use a different tax or exchange rate.`):T(`未来四季的增速，是跟预测表里的过去一年盈利 ${m(FC.c[t].past)} 比的。它和上表的 ${m(a)} 算法略有不同，所以直接用上表的数去算会差一点。`,`Next-year growth is measured against the past-year earnings in our forecast, ${m(FC.c[t].past)}. That is worked out slightly differently from the ${m(a)} in the table, so your own division may differ a little.`));
  if(!c&&g>0&&g<=100&&x.rul[0]&&x.rul[0][0]>100)L.push(T('利润太薄，市盈率超过 100 倍，所以不算市盈率 ÷ 增速。','Profits are so thin that the P/E is above 100, so we do not work out P/E divided by growth.'));
  if(!c&&g>100)L.push(T('最近一年涨了一倍以上，这种速度很难保持，所以不算市盈率 ÷ 增速。','Earnings more than doubled in the past year. That is hard to repeat, so we do not work out P/E divided by growth.'));
  if(peN)L.push(T(`<strong>换成未来四季的增速，是 ${z2(peN)}。</strong>还是用现在的市盈率，除以上面估算的增速 ${ab(nx)}。${nx<3?'估算的增速很低，差一点点这个数就会变很多。':''}`,`<strong>On growth over the next four quarters it is ${z2(peN)}.</strong> That is today’s P/E divided by the estimated growth of ${ab(nx)}.${nx<3?' The estimated growth is so low that a small change would move this number a lot.':''}`));
@@ -422,7 +506,7 @@ function show(t){cur=t;const x=byT[t],[,,g,ann,hand]=DB.co[t],k=KIND[x.k],kk=kn(
  const co=CG[t];if(co&&co[4]!==x.cv)N.unshift(T(`<strong>按过去算的结论刚变过。</strong>上次（${co[1]}）是${W(co[4])}，这次是${W(x.cv)}，原因：${chw(x)}。`,`<strong>The past-year verdict has just changed.</strong> Last time (${co[1]}) it was ${W(co[4])}; now it is ${W(x.cv)}. Reason: ${chw(x)}.`));
  const lf=left(x),pv=vs(t,x);if(lf)N.push(lf);if(pv)N.push(pv);
  $('note').innerHTML=N.map(n=>`<p class="note">${n}</p>`).join('');
- const op=$('fd')&&$('fd').open&&$('fd').dataset.t===t;$('fc').innerHTML=own(t,x)+fcast(t,x)+gchg(t,x)+mine(x)+pes(t,x)+debt(t,x);if(op&&$('fd'))$('fd').open=true;fctext(t,x);
+ const op=$('fd')&&$('fd').open&&$('fd').dataset.t===t;$('fc').innerHTML=three(t,x)+own(t,x)+fcast(t,x)+gchg(t,x)+pes(t,x)+debt(t,x);if(op&&$('fd'))$('fd').open=true;fctext(t,x);
  $('mt').textContent=x.f?T(`按过去一年算的依据：看${kk}`,`How the past-year verdict works: ${kk}`):T(`为什么这么判断：看${kk}`,`Why this verdict: ${kk}`);$('past').hidden=!x.f;$('mw').textContent=T(...k.w)+(dear&&x.cn!=null?T(` 下表“要求每年增长 ${pc(x.cn)}”，是假设十年后的倍数还和自己过去差不多。上面说的“18% 以上”更保守：假设十年后只剩 18 倍。两个数不同，是因为假设不同。`,` The ${pc(x.cn)} yearly growth in the table assumes the multiple ten years from now is like its own past. The “more than 18%” above is stricter: it assumes only 18x by then. The two differ because the assumptions differ.`):'');
  const two=(x.k==='E'||x.k==='B')&&m(x.rx)!==m(x.cx),hd=x.k==='E'?[T('不剔除<br><span class="mut">账面盈利</span>','As reported<br><span class="mut">Includes everything</span>'),T('剔除一次性损益<br><span class="mut">本站用这个下结论</span>','Excluding one-time items<br><span class="mut">The one our verdict uses</span>')]:[T('账面净资产<br><span class="mut">财报上的数</span>','Book value<br><span class="mut">As reported</span>'),T('有形净资产<br><span class="mut">去掉商誉和无形资产，本站用这个下结论</span>','Tangible book value<br><span class="mut">Without goodwill and intangibles; the one our verdict uses</span>')];
  $('twoh').innerHTML=`<tr><th></th>${two?hd.map(h=>`<th>${h}</th>`).join(''):`<th>${T('现在','Now')}</th>`}</tr>`;
@@ -494,9 +578,9 @@ function mark(){[...$('sug').children].forEach((e,i)=>{const y=i===sel&&hit.leng
 const shut=()=>{$('sug').hidden=true;$('q').setAttribute('aria-expanded',false)};
 // 三个页面：co 看一家公司，list 全部公司，how 方法说明
 let listY=0;
-function tab(v){if(view==='list'&&v!=='list')listY=scrollY;view=v;for(const i of['co','list','how'])$('v-'+i).hidden=i!==v;document.querySelectorAll('#tabs a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+function tab(v){if(view==='list'&&v!=='list')listY=scrollY;view=v;for(const i of['co','list','cons','how'])$('v-'+i).hidden=i!==v;document.querySelectorAll('#tabs a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 const go=t=>{$('nos').hidden=true;allHist=false;tab('co');show(t);url(1);scrollTo(0,0)};
-onpopstate=()=>{const q=new URLSearchParams(location.search),s=q.get('s'),v=q.get('v')||'co',l=q.get('lang');if(byT[s]&&s!==cur){allHist=false;show(s)}if(l&&l!==L)setLang(l);if(v==='list'){setF(q);list()}tab(['co','list','how'].includes(v)?v:'co');scrollTo(0,view==='list'?listY:0)};
+onpopstate=()=>{const q=new URLSearchParams(location.search),s=q.get('s'),v=q.get('v')||'co',l=q.get('lang');if(byT[s]&&s!==cur){allHist=false;show(s)}if(l&&l!==L)setLang(l);if(v==='list'){setF(q);list()}tab(['co','list','cons','how'].includes(v)?v:'co');scrollTo(0,view==='list'?listY:0)};
 const ind=g=>{$('fi').value=g;$('fv').value=$('fu').value=$('fk').value=$('fs').value='';fresh();tab('list');url(1);scrollTo(0,0)};
 function choose(i){const h=hit[i];if(!h||h.no)return;shut();$('q').value='';$('q').blur();h.g?ind(h.g):go(h.t);if(h.a){$('nos').textContent=BRKA();$('nos').hidden=false}}
 $('q').oninput=sug;$('q').onfocus=()=>$('q').value&&sug();
@@ -529,10 +613,13 @@ function setLang(l){
  $('ind').tBodies[0].innerHTML=Object.keys(EN).filter(g=>GR.includes(g)).map(g=>{const a=NOW.filter(x=>DB.co[x.t][2]===g),c=v=>a.filter(x=>x.cv===v).length;return`<tr><td><button class="link" data-g="${g}">${W(g)}</button></td><td>${a.length}</td>${Object.keys(C).map(v=>`<td>${c(v)}</td>`).join('')}</tr>`}).join('');
  $('score').tBodies[0].innerHTML=score(DB.score);
  if(DB.score1){const q=Object.entries(DB.score1),n=q.reduce((a,b)=>a+b[1][0],0).toLocaleString('en-US'),f=v=>L==='en'?(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1):(v>0?'领先 ':v<0?'落后 ':'')+Math.abs(v).toFixed(1);$('sc1').innerHTML=T(`<strong>换一种算法，结果会变。</strong>相邻两季的“之后一年”有九个月是重叠的。如果每家公司隔满一年才取一条，剩 ${n} 条，之后一年比大盘的中位数是：${q.map(([v,a])=>`${v}${f(a[1])} 个百分点（${a[2]}% 跑赢）`).join('，')}。所以上面的差别不稳定，不能当规律用。`,`<strong>Count it differently and the result changes.</strong> The “next year” of two neighboring seasons overlaps by nine months. If we take only one record a year from each company, ${n} are left, and the median against the market is: ${q.map(([v,a])=>`${W(v)} ${f(a[1])} points (${a[2]}% beat it)`).join(', ')}. So the differences above are not stable enough to rely on.`)}
- show(cur);list();
+ show(cur);list();ctab();
 }
 $('fc').oninput=e=>{if(e.target.id==='mi')mcalc()};
-$('fc').onclick=e=>{if('gr'in e.target.dataset){const g=e.target.dataset.gr;$('ft').value='g';fos();$('fo').value=g==='房地产信托'?'g1':'pl';ind(g);return}if('fd'in e.target.dataset){$('fd').open=true;$('fch').scrollIntoView({behavior:'smooth'})}};
+$('fc').onclick=e=>{const D=e.target.dataset;if('cv'in D){tab('cons');url(1);scrollTo(0,0);return}
+ if('cx'in D){delete CS[cur];csave();show(cur);ctab();return}
+ if('cs'in D){const a=parseFloat($('c1').value),b=parseFloat($('c2').value);if(!isFinite(a)||!isFinite(b)){$('cm').textContent=T('两个数都要填。','Please fill in both figures.');return}cput(cur,a,b,today(),fy1(cur,byT[cur]).e);const ok=csave();show(cur);ctab();if(!ok)$('cm').textContent=T('浏览器不让保存，关掉这个页面就会丢。','Your browser blocked saving, so this will be lost when you close the page.');return}
+ if('gr'in e.target.dataset){const g=e.target.dataset.gr;$('ft').value='g';fos();$('fo').value=g==='房地产信托'?'g1':'pl';ind(g);return}if('fd'in e.target.dataset){$('fd').open=true;$('fch').scrollIntoView({behavior:'smooth'})}};
 $('name').onclick=e=>e.target.dataset.my&&keep(e.target.dataset.my);
 $('pick').onclick=e=>{if('all'in e.target.dataset){setF(new URLSearchParams('ft=m'));fresh();tab('list');url(1);scrollTo(0,0);return}if(e.target.dataset.t){$('nos').hidden=true;allHist=false;show(e.target.dataset.t);url(1)}};
 $('peer').onclick=$('sub').onclick=e=>{const b=e.target.closest('[data-t],[data-g]');if(b)b.dataset.t?go(b.dataset.t):ind(b.dataset.g)};
@@ -543,6 +630,7 @@ $('lang').onclick=e=>{const l=e.target.dataset.l;if(!l)return;setLang(l);try{loc
 ['fs','fi','fv','fu','fk','fo'].forEach(i=>$(i).onchange=fresh);$('fr').onclick=()=>{setF(new URLSearchParams());fresh()};
 $('ft').onchange=()=>{fos();$('fo').value='';fresh()};$('gr').onclick=e=>e.target.dataset.t&&go(e.target.dataset.t);
 $('all').onclick=e=>e.target.dataset.t&&go(e.target.dataset.t);
+$('cib').onclick=cimp;$('cie').onclick=cexp;$('ct').onclick=e=>e.target.dataset.t&&go(e.target.dataset.t);
 $('ch').onclick=()=>{setF(new URLSearchParams('ft=c'));fresh();$('grn').scrollIntoView({block:'center',behavior:'smooth'})};
 $('ind').onclick=e=>e.target.dataset.g&&ind(e.target.dataset.g);
 // 网址里可以带公司和语言，例如 ?s=JPM&lang=zh
@@ -553,7 +641,7 @@ if(first!=='zh'&&first!=='en')first=/^zh/i.test(navigator.language||'zh')?'zh':'
 setLang(first);if(Q.get('v')==='list'){setF(Q);list()}
 if(want0==='BRK-A'&&byT[want]){$('nos').textContent=BRKA();$('nos').hidden=false}
 if(want&&!byT[want]){const w=want.slice(0,12),k=DB.skip[want],n=nm(cur);$('nos').textContent=k?T(`${w} 暂时没有数据，下面显示的是${n}。`,`We have no data for ${w} yet. Showing ${n} instead.`):T(`没找到代码 ${w}，下面显示的是${n}。可以在上面搜索。`,`No match for ${w}. Showing ${n} instead. Try the search box above.`);$('nos').hidden=false}
-tab(['list','how'].includes(Q.get('v'))?Q.get('v'):'co');url();
+tab(['list','cons','how'].includes(Q.get('v'))?Q.get('v'):'co');url();
 </script>
 
 </body>
