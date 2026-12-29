@@ -25,4 +25,12 @@
 ["WeightedAverageShares", "shares", "2025-11-01", "2026-10-31", 1390047000.0, "2026-12-03"],
 ["WeightedAverageShares", "shares", "2024-11-01", "2025-10-31", 1409072000.0, "2026-12-03"],
 ["AdjustedWeightedAverageShares", "shares", "2025-11-01", "2026-10-31", 1393512000.0, "2026-12-03"],
-["AdjustedWeightedAverageShares", "shares", "2024-11-01", "2025-10-31", 1411589000.0, "2026-12-03"]]}
+["AdjustedWeightedAverageShares", "shares", "2024-11-01", "2025-10-31", 1411589000.0, "2026-12-03"],
+["InterestExpense", "CAD", "2025-11-01", "2026-10-31", 70111000000.0, "2026-12-03"],
+["InterestExpense", "CAD", "2024-11-01", "2025-10-31", 70825000000.0, "2026-12-03"],
+["ProfitLossBeforeTax", "CAD", "2025-11-01", "2026-10-31", 29599000000.0, "2026-12-03"],
+["ProfitLossBeforeTax", "CAD", "2024-11-01", "2025-10-31", 25651000000.0, "2026-12-03"],
+["InterestPaidClassifiedAsOperatingActivities", "CAD", "2025-11-01", "2026-10-31", 67513000000.0, "2026-12-03"],
+["InterestPaidClassifiedAsOperatingActivities", "CAD", "2024-11-01", "2025-10-31", 70976000000.0, "2026-12-03"],
+["ExpenseFromSharebasedPaymentTransactionsWithEmployees", "CAD", "2025-11-01", "2026-10-31", 3259000000.0, "2026-12-03"],
+["ExpenseFromSharebasedPaymentTransactionsWithEmployees", "CAD", "2024-11-01", "2025-10-31", 2338000000.0, "2026-12-03"]]}
