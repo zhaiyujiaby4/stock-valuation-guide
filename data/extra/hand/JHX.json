@@ -1,0 +1,15 @@
+{"src":"https://www.sec.gov/Archives/edgar/data/1159152/000115915226000015","seen":[],"facts":[
+["NetIncomeLoss", "USD", "2025-10-01", "2025-12-31", 68700000, "2026-02-11"],
+["RevenueFromContractWithCustomerExcludingAssessedTax", "USD", "2025-10-01", "2025-12-31", 1239800000, "2026-02-11"],
+["NetCashProvidedByUsedInOperatingActivities", "USD", "2025-10-01", "2025-12-31", 201100000, "2026-02-11"],
+["PaymentsToAcquirePropertyPlantAndEquipment", "USD", "2025-10-01", "2025-12-31", 106900000, "2026-02-11"],
+["EarningsPerShareDiluted", "USD/shares", "2025-10-01", "2025-12-31", 0.12, "2026-02-11"],
+["WeightedAverageNumberOfDilutedSharesOutstanding", "shares", "2025-10-01", "2025-12-31", 583100000, "2026-02-11"],
+["NetIncomeLoss", "USD", "2025-04-01", "2025-12-31", 75500000, "2026-02-11"],
+["RevenueFromContractWithCustomerExcludingAssessedTax", "USD", "2025-04-01", "2025-12-31", 3431900000, "2026-02-11"],
+["NetCashProvidedByUsedInOperatingActivities", "USD", "2025-04-01", "2025-12-31", 455400000, "2026-02-11"],
+["PaymentsToAcquirePropertyPlantAndEquipment", "USD", "2025-04-01", "2025-12-31", 302800000, "2026-02-11"],
+["NetIncomeLoss", "USD", "2026-01-01", "2026-03-31", 28500000, "2026-05-20"],
+["RevenueFromContractWithCustomerExcludingAssessedTax", "USD", "2026-01-01", "2026-03-31", 1404100000, "2026-05-20"],
+["NetCashProvidedByUsedInOperatingActivities", "USD", "2026-01-01", "2026-03-31", 134400000, "2026-05-20"],
+["PaymentsToAcquirePropertyPlantAndEquipment", "USD", "2026-01-01", "2026-03-31", 81100000, "2026-05-20"]]}

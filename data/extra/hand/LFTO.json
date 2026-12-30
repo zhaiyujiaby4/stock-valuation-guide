@@ -1,0 +1,17 @@
+{"src":"https://www.sec.gov/Archives/edgar/data/1850351/000119312526485715","seen":[],"facts":[
+["NetIncomeLossAvailableToCommonStockholdersDiluted", "USD", "2024-01-01", "2024-12-31", -48233000, "2026-06-04"],
+["NetIncomeLossAvailableToCommonStockholdersBasic", "USD", "2024-01-01", "2024-12-31", -48233000, "2026-06-04"],
+["NetIncomeLoss", "USD", "2024-01-01", "2024-12-31", -48233000, "2026-06-04"],
+["RevenueFromContractWithCustomerExcludingAssessedTax", "USD", "2024-01-01", "2024-12-31", 519250000, "2026-06-04"],
+["NetCashProvidedByUsedInOperatingActivities", "USD", "2024-01-01", "2024-12-31", 98786000, "2026-06-04"],
+["PaymentsToAcquireProductiveAssets", "USD", "2024-01-01", "2024-12-31", 45109000, "2026-06-04"],
+["ShareBasedCompensation", "USD", "2024-01-01", "2024-12-31", 17601000, "2026-06-04"],
+["AllocatedShareBasedCompensationExpense", "USD", "2024-01-01", "2024-12-31", 17601000, "2026-06-04"],
+["NetIncomeLossAvailableToCommonStockholdersDiluted", "USD", "2025-01-01", "2025-12-31", -23145000, "2026-06-04"],
+["NetIncomeLossAvailableToCommonStockholdersBasic", "USD", "2025-01-01", "2025-12-31", -23145000, "2026-06-04"],
+["NetIncomeLoss", "USD", "2025-01-01", "2025-12-31", -23145000, "2026-06-04"],
+["RevenueFromContractWithCustomerExcludingAssessedTax", "USD", "2025-01-01", "2025-12-31", 685744000, "2026-06-04"],
+["NetCashProvidedByUsedInOperatingActivities", "USD", "2025-01-01", "2025-12-31", 163354000, "2026-06-04"],
+["PaymentsToAcquireProductiveAssets", "USD", "2025-01-01", "2025-12-31", 50135000, "2026-06-04"],
+["ShareBasedCompensation", "USD", "2025-01-01", "2025-12-31", 11036000, "2026-06-04"],
+["AllocatedShareBasedCompensationExpense", "USD", "2025-01-01", "2025-12-31", 11036000, "2026-06-04"]]}

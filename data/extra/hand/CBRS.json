@@ -1,0 +1,15 @@
+{"src":"https://www.sec.gov/Archives/edgar/data/2021728/000162828026035214","seen":[],"facts":[
+["NetIncomeLossAvailableToCommonStockholdersDiluted", "USD", "2024-01-01", "2024-12-31", -481602000, "2026-05-14"],
+["NetIncomeLoss", "USD", "2024-01-01", "2024-12-31", -481602000, "2026-05-14"],
+["RevenueFromContractWithCustomerExcludingAssessedTax", "USD", "2024-01-01", "2024-12-31", 290252000, "2026-05-14"],
+["NetCashProvidedByUsedInOperatingActivities", "USD", "2024-01-01", "2024-12-31", 451978000, "2026-05-14"],
+["PaymentsToAcquirePropertyPlantAndEquipment", "USD", "2024-01-01", "2024-12-31", 23435000, "2026-05-14"],
+["ShareBasedCompensation", "USD", "2024-01-01", "2024-12-31", 58564000, "2026-05-14"],
+["AllocatedShareBasedCompensationExpense", "USD", "2024-01-01", "2024-12-31", 58564000, "2026-05-14"],
+["NetIncomeLossAvailableToCommonStockholdersDiluted", "USD", "2025-01-01", "2025-12-31", 237827000, "2026-05-14"],
+["NetIncomeLoss", "USD", "2025-01-01", "2025-12-31", 237827000, "2026-05-14"],
+["RevenueFromContractWithCustomerExcludingAssessedTax", "USD", "2025-01-01", "2025-12-31", 509991000, "2026-05-14"],
+["NetCashProvidedByUsedInOperatingActivities", "USD", "2025-01-01", "2025-12-31", -10050000, "2026-05-14"],
+["PaymentsToAcquirePropertyPlantAndEquipment", "USD", "2025-01-01", "2025-12-31", 382739000, "2026-05-14"],
+["ShareBasedCompensation", "USD", "2025-01-01", "2025-12-31", 49767000, "2026-05-14"],
+["AllocatedShareBasedCompensationExpense", "USD", "2025-01-01", "2025-12-31", 49767000, "2026-05-14"]]}

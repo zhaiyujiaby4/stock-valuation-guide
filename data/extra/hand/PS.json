@@ -1,0 +1,9 @@
+{"src":"https://www.sec.gov/Archives/edgar/data/2026053/000114036126018103","seen":[],"facts":[
+["NetIncomeLoss", "USD", "2024-01-01", "2024-12-31", -14151104, "2026-04-30"],
+["ProfitLoss", "USD", "2024-01-01", "2024-12-31", 2389929, "2026-04-30"],
+["RevenueFromContractWithCustomerExcludingAssessedTax", "USD", "2024-01-01", "2024-12-31", 206066898, "2026-04-30"],
+["NetCashProvidedByUsedInOperatingActivities", "USD", "2024-01-01", "2024-12-31", 294480882, "2026-04-30"],
+["NetIncomeLoss", "USD", "2025-01-01", "2025-12-31", 249776610, "2026-04-30"],
+["ProfitLoss", "USD", "2025-01-01", "2025-12-31", 281709872, "2026-04-30"],
+["RevenueFromContractWithCustomerExcludingAssessedTax", "USD", "2025-01-01", "2025-12-31", 230420369, "2026-04-30"],
+["NetCashProvidedByUsedInOperatingActivities", "USD", "2025-01-01", "2025-12-31", -134233082, "2026-04-30"]]}
