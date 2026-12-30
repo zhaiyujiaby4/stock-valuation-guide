@@ -1,4 +1,4 @@
-// 公司自己公布的“调整后”每股盈利，最近四季相加，人工从季报公告里取。依次是：截止日、四季合计、口径（1 含投资收益，2 已扣掉员工股票）、最新一份公告
+// 公司自己公布的“调整后”每股盈利，最近四季相加，人工从季报公告里取。依次是：截止日、四季合计、口径（1 含投资收益，2 已扣掉员工股票，3 公司没去掉收购在研药费用，所以不换算）、最新一份公告
 const ADJ={
 "GE":["2026-09-30", 7.7, 2, "https://www.sec.gov/Archives/edgar/data/40545/000004054526000063/ge3q2026earningsrelease.htm"],
 "ISRG":["2026-09-30", 10.83, 0, "https://www.sec.gov/Archives/edgar/data/1035267/000103526726000067/q326ex-991earningsrelease.htm"],
@@ -42,4 +42,9 @@ const ADJ={
 "QCOM":["2026-09-27", 10.54, 0, "https://www.sec.gov/Archives/edgar/data/804328/000080432826000127/qcom092726erex991.htm"],
 "NVDA":["2026-10-25", 8.36, 2, "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm"],
 "MRVL":["2026-10-31", 3.65, 0, "https://www.sec.gov/Archives/edgar/data/1835632/000110465926133339/tm2630963d1_ex99-1.htm"],
-"ORCL":["2026-11-30", 7.86, 0, "https://www.sec.gov/Archives/edgar/data/1341439/000119312526495937/orcl-ex99_1.htm"]};
+"ORCL":["2026-11-30", 7.86, 0, "https://www.sec.gov/Archives/edgar/data/1341439/000119312526495937/orcl-ex99_1.htm"],
+"RJF":["2026-09-30", 12.41, 2, "https://www.sec.gov/Archives/edgar/data/720005/000072000526000080/rjf0930q426supplement.htm"],
+"KNSL":["2026-09-30", 22.15, 2, "https://www.sec.gov/Archives/edgar/data/1669162/000166916226000049/earningsrelease3q2026.htm"],
+"HALO":["2026-09-30", 6.03, 3, "https://www.sec.gov/Archives/edgar/data/1159036/000115903626000143/ex991q320268-k.htm"],
+"MTB":["2026-09-30", 19.33, 2, "https://www.sec.gov/Archives/edgar/data/36270/000003627026000057/a3q26earningspresentatio.htm"],
+"AFG":["2026-09-30", 12.91, 2, "https://www.sec.gov/Archives/edgar/data/1042046/000119312526446243/d190021dex991.htm"]};

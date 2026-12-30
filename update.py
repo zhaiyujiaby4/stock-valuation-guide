@@ -9,7 +9,11 @@ import json, math, os, re, html, sys, time, gzip, csv, datetime as D, urllib.req
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SEC_UA = 'valuation-tracker admin@example.com'
+def sec_ua():
+    """美国证监会要求程序在请求里写联系邮箱。邮箱不进仓库：GitHub 上从加密变量 SEC_UA 读，本机从仓库外的小文件读，都没有就用占位的"""
+    p = os.path.join(HERE, '..', '共识_只在本机', 'SEC联系邮箱.txt')
+    return (os.environ.get('SEC_UA') or (open(p, encoding='utf-8').read() if os.path.exists(p) else '')).strip() or 'valuation-tracker admin@example.com'
+SEC_UA = sec_ua()
 TAX = 0.21             # 一次性损益按 21% 联邦税率折成税后。2018 年以前的税率是 35%
 def tax(e): return TAX if e >= '2018-01-01' else .35
 WINDOW = 5 * 365       # 跟过去 5 年比
@@ -61,7 +65,7 @@ INV = {**{t: [] for t in 'SR NDSN MMM ORA ETR D AEE DUK SO XEL DTE FE PNW EVRG A
        # 3M 填的是累计余额不是当季数，福陆的全年数和前三季口径不同，都改按公告逐季剔；奥玛特是每季都有的税收抵免出售；受监管公用事业的核电退役基金涨跌由监管账户抵消、不进利润；
        # 黑石、KKR、凯雷的投资收益有一大半归外部投资人；Galaxy 的主业就是持有数字资产
        'CNP': [], 'BIIB': [],      # 森特波因特有方向相反的挂钩债务，两边都不剔；渤健申报的正负号前后不一
-       'MSFT': [GLI, OTH], 'NVDA': [GLI], 'GOOGL': [EQS], 'GOOG': [EQS], 'META': [UNR], 'AMZN': [OTH], 'TSLA': [UNI], 'ORCL': [GLI], 'CRM': [GLI], 'AMD': [OTH],
+       'MSFT': [GLI, OTH], 'NVDA': [GLI], 'ARM': [GLI], 'GOOGL': [EQS], 'GOOG': [EQS], 'META': [UNR], 'AMZN': [OTH], 'TSLA': [UNI], 'ORCL': [GLI], 'CRM': [GLI], 'AMD': [OTH],
        'INTC': [EQS], 'QCOM': [GLI], 'MU': [UNI], 'AMAT': [GLI], 'NOW': [OTH], 'CSCO': [GLI], 'UBER': [DEQ], 'WMT': [GLI], 'KO': [EQS], 'BKNG': [EQS],
        'MRK': [EQS], 'PFE': [EMD], 'AMGN': [UNI], 'AXP': [EMD],
        **{t: [] for t in 'AAPL AVGO ADBE TXN LRCX NFLX IBM PLTR INTU COST HD MCD NKE SBUX PEP PG DIS LOW TGT LLY JNJ UNH ABBV TMO ABT JPM BAC MA GS CVX COP CAT UPS BA LMT DE RTX UNP T VZ'.split()}}
@@ -1437,7 +1441,7 @@ def main():
     late = fresh(now, cik); print('新业绩已公布、正式财报还没提交的', len(late), '家：', ' '.join(late))
     if os.environ.get('GITHUB_STEP_SUMMARY'): tell('最近 15 天完成收购或出售的（大额换股的要写进 MERGED 和 NEWSH）', deals(now, cik))
     home = {c['t']: c['home'][1] for c in cos if c.get('home')}; mk = {t: market(t, got[t][0], spy, date, home.get(t, '')) if t in got and not isinstance(got[t], str) else (old.get('mk') or {}).get(t) for t in hist}; rk, rn = rank(now, info, cik)
-    put('now.js', 'DB=' + js(dict(date=date, mk=mk, spyv=(sm := market('SPY', got['SPY'][0], spy, date))[0], spym=sm[8], rank=rk, rankn=rn, cols=COLS, co=info, skip=skip, now=now, seasons=sorted(seasons, reverse=True), total=len(every), rate=tn, first=big[0] if big else '', score=scorecard(every), score1=scorecard(apart(every)), late=late, miss=uncovered(cos, cik), home={c['t']: c['home'] for c in cos if c.get('home') and c['t'] in hist}, two=sorted(READ), ffo={t: [*FFO[t]['b'], next((e for a, e in FFO_OLD if a == t), '')] for t in fresh_ffo(now)}, chg=[base['date'], chg],
+    put('now.js', 'DB=' + js(dict(date=date, mk=mk, spyv=(sm := market('SPY', got['SPY'][0], spy, date))[0], spym=sm[8], rank=rk, rankn=rn, cols=COLS, otc={c['t']: c['cur'] for c in cos if c['t'] in ONCE and (c['cur'] or 'USD') != 'USD'}, co=info, skip=skip, now=now, seasons=sorted(seasons, reverse=True), total=len(every), rate=tn, first=big[0] if big else '', score=scorecard(every), score1=scorecard(apart(every)), late=late, miss=uncovered(cos, cik), home={c['t']: c['home'] for c in cos if c.get('home') and c['t'] in hist}, two=sorted(READ), ffo={t: [*FFO[t]['b'], next((e for a, e in FFO_OLD if a == t), '')] for t in fresh_ffo(now)}, chg=[base['date'], chg],
         by={k: scorecard([r for r in every if r[6] == k]) for k in 'EBCS'})) + ';\n')
     put('fin.js', 'FIN={\n' + ',\n'.join(js(t) + ':' + js(v) for t, v in sorted(fins.items()) if t in hist) + '\n};\n')
     try: funds(got, mons, spy, date)

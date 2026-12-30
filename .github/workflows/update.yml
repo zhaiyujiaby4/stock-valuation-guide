@@ -9,6 +9,8 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      SEC_UA: ${{ secrets.SEC_UA }}      # 访问美国证监会要写的联系邮箱，存在仓库的加密变量里
     steps:
       - uses: actions/checkout@v5
       - run: python3 etf_find.py        # 基金有新一季持仓才更新，出错就沿用旧的
@@ -17,6 +19,8 @@ jobs:
       - run: python3 guide_find.py      # 只列待更新的指引清单，出错不影响上面的更新
         continue-on-error: true
       - run: python3 once_find.py       # 只列新公告里的一次性项目，等人核对
+        continue-on-error: true
+      - run: python3 recon.py >> "$GITHUB_STEP_SUMMARY"      # 自动对账，结果看这次运行的摘要页
         continue-on-error: true
       - run: |
           git config user.name "github-actions[bot]"

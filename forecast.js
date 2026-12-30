@@ -33,11 +33,25 @@ const FC={"made":"2026-12-24","c":{"NVDA":{"n":"英伟达","e":"Nvidia","end":"2
 "JNJ":{"n":"强生","e":"Johnson & Johnson","end":"2026-09-27","until":"","p":254.43,"past":8.95,"eps":[8.705521,9.298156,9.850924]},
 "COST":{"n":"好市多","e":"Costco","end":"2026-11-22","until":"","p":1030.56,"past":21.32,"eps":[21.639807,22.53937,23.353272]},
 "WMT":{"n":"沃尔玛","e":"Walmart","end":"2026-10-31","until":"","p":121.66,"past":2.86,"eps":[2.952201,3.097727,3.230633]},
-"HD":{"n":"家得宝","e":"Home Depot","end":"2026-11-01","until":"","p":327.56,"past":14.39,"eps":[13.883022,15.073034,16.134462]},
+"HD":{"n":"家得宝","e":"Home Depot","end":"2026-11-01","until":"","p":327.56,"past":13.87,"eps":[13.883022,15.073034,16.134462]},
 "KO":{"n":"可口可乐","e":"Coca-Cola","end":"2026-10-02","until":"","p":92.78,"past":3.32,"eps":[3.263685,3.489425,3.660422]},
 "CAT":{"n":"卡特彼勒","e":"Caterpillar","end":"2026-09-30","until":"","p":581.44,"past":25.21,"eps":[24.507308,28.095091,30.945096]},
 "GE":{"n":"GE 航空航天","e":"GE Aerospace","end":"2026-09-30","until":"","p":349.22,"past":7.7,"eps":[8.109001,9.01418,9.782976]},
 "GEV":{"n":"GE Vernova","e":"GE Vernova","end":"2026-09-30","until":"","p":822.17,"past":11.2,"eps":[14.566269,19.448134,23.418284]}}};
+// 预测表里的“过去一年”和本站过去四季的数差 2% 以上时，差在哪。每周更新会列出差了又没写原因的（recon.py）
+const FW={"META":["预测没算利息等其他收支（过去一年约合每股 $0.8），税率用 16%，实际约 14%。","The forecast leaves out interest and other income (about $0.8 a share over the past year) and uses a 16% tax rate; the actual rate was about 14%."],
+"GE":["预测用公司自己的调整后口径，不含养老金收益和保险业务等，每股约 $0.8。","The forecast uses the company’s adjusted basis, which leaves out pension income, the insurance business and similar items, about $0.8 a share."],
+"TSM":["预测把公司每季公布的美元数相加；过去四季的数，本站按最新汇率把新台币折成美元。","The forecast adds up the dollar figures the company reported each quarter. For the past four quarters we convert New Taiwan dollars at the latest rate."],
+"MA":["预测去掉了诉讼和裁员费用，过去四季的数没有去掉，每股约 $0.6。","The forecast leaves out litigation and layoff costs. The past-year figure does not, a gap of about $0.6 a share."],
+"CAT":["预测另外去掉了重组费用，过去四季的数没有去掉。","The forecast also leaves out restructuring costs; the past-year figure does not."],
+"AVGO":["预测的税率约 15%–16%，实际约 13%；预测也没算其他收入。","The forecast uses a tax rate of about 15–16%, while the actual rate was about 13%, and leaves out other income."],
+"AMD":["预测按 13% 的税率算，也没算利息；过去四季的数里，还含有三季度员工股票带来的一次性抵税，每股约 $0.46。","The forecast uses a 13% tax rate and leaves out interest. The past-year figure also includes a one-time tax benefit from employee stock in the third quarter, about $0.46 a share."],
+"NOW":["预测按 25% 的税率算，利息收入的算法也不同。","The forecast uses a 25% tax rate and treats interest income differently."],
+"CRM":["预测的税率和利息支出，跟过去四季实际的不同。","The forecast uses a different tax rate and interest cost from the past four quarters."],
+"PANW":["每股盈利的基数很小，税率差一点，就会差几分钱。","Earnings per share are so small that a slight difference in tax rate moves them by several cents."],
+"CRWD":["每股盈利只有几分钱，利息和税率差一点，比例就差很多。","Earnings are only a few cents a share, so small differences in interest and tax look large in percentage terms."],
+"PLTR":["预测里的利息收入和税率，跟过去四季实际的略有不同。","Interest income and the tax rate in the forecast differ slightly from the past four quarters."],
+"TSLA":["预测按营业利润加利息、21% 的税率算，没算汇兑等其他亏损，也没去掉关税退款。","The forecast is operating profit plus interest at a 21% tax rate. It leaves out currency and other losses, and does not remove the tariff refund."]};
 // 按未来一年看：现价 ÷ 预测盈利，跟过去 5 年“股价 ÷ 之后一年实际盈利”的中间一半比；增长要求的算法和按过去算一样
 // ex 是 now.js 每家最后那组数：[未剔除盈利, 员工股票, 倍数低, 倍数中, 倍数高, 分红, 剔除后盈利]
 const need18=(p,x,d,m)=>{let a=-.5,b=1.5;for(let i=0;i<50;i++){const g=(a+b)/2,q=(1+g)/1.1;let v=x*m*q**10;for(let k=1;k<11;k++)v+=d*q**k;v<p?a=g:b=g}return a};

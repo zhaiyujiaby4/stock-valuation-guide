@@ -4,7 +4,8 @@
 Copyright (c) 2026 zhaiyujiaby4. All rights reserved.
 """
 import json, os, re, time, html, urllib.request
-HERE = os.path.dirname(os.path.abspath(__file__)); UA = 'valuation-tracker admin@example.com'
+HERE = os.path.dirname(os.path.abspath(__file__))
+from update import SEC_UA as UA      # 联系邮箱从加密变量或本机文件读，不写进仓库
 # 归类：a 大盘  s 标普 11 个板块  i 更细的行业
 ETF = {'SPY': ('0000884394', '标普 500', 'S&P 500', 'a'), 'QQQ': ('S000101292', '纳斯达克 100', 'Nasdaq-100', 'a'),
        'XLK': ('S000006415', '信息技术', 'Technology', 's'), 'XLC': ('S000062095', '通信服务', 'Communication services', 's'), 'XLY': ('S000006408', '非必需消费', 'Consumer discretionary', 's'),
