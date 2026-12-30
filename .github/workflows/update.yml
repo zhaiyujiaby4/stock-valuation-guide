@@ -11,11 +11,13 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
+      - run: python3 etf_find.py        # 基金有新一季持仓才更新，出错就沿用旧的
+        continue-on-error: true
       - run: python3 update.py
       - run: python3 guide_find.py      # 只列待更新的指引清单，出错不影响上面的更新
         continue-on-error: true
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
+          git add data etf.json
           git diff --cached --quiet || (git commit -m "更新估值数据" && git push)
