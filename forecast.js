@@ -41,13 +41,22 @@ const FC={"made":"2026-12-24","c":{"NVDA":{"n":"英伟达","e":"Nvidia","end":"2
 // 按未来一年看：现价 ÷ 预测盈利，跟过去 5 年“股价 ÷ 之后一年实际盈利”的中间一半比；增长要求的算法和按过去算一样
 // ex 是 now.js 每家最后那组数：[未剔除盈利, 员工股票, 倍数低, 倍数中, 倍数高, 分红, 剔除后盈利]
 const need18=(p,x,d,m)=>{let a=-.5,b=1.5;for(let i=0;i<50;i++){const g=(a+b)/2,q=(1+g)/1.1;let v=x*m*q**10;for(let k=1;k<11;k++)v+=d*q**k;v<p?a=g:b=g}return a};
-// 过去的倍数起伏太大或历史不够，就用增长倒推：每年增长 10% 到 18% 才撑得住的价格当区间。先看市净率的公司（k 是 B）不这样做，利润在高点时会显得太便宜
+// 自己过去的倍数起伏太大（高低差 2 倍以上）或历史不够，就参考同行：同行业其他公司现在的倍数取中间一半，和自己过去的中间一半各占一半（几何平均）；没有自己的，只用同行的。
+// 用 2013 年以来的 9,399 条旧记录试过：区间中点离一年后市场真给的倍数，典型误差 46%；原来的“每年增长 10% 到 18%”是 62%。按公司自己的增速给倍数更差（68%），所以没有用
+// 先看市净率的公司（k 是 B）不这样做，利润在高点时会显得太便宜
 const fback=x=>!x[2]||x[4]/x[2]>2;
-const fband=(e,x)=>{if(!(e>0))return[null,null];if(!fback(x))return[e*x[2],e*x[4]];const mid=x[3]?Math.min(18,x[3]):18;return[.10,.18].map(g=>{const q=(1+g)/1.1;let v=e*mid*q**10;for(let k=1;k<11;k++)v+=x[5]*q**k;return v})};
-const fv1=(p,e,x,k)=>{const mid=x[3];if(!(e>0))return'偏贵';const h=need18(p,e,x[5],mid?Math.min(18,mid):18)>.18;if(fback(x)&&k==='B')return h?'偏贵':'看不清';const[lo,hi]=fband(e,x);return p<lo?(h?'中间':'便宜'):p>hi||h?'偏贵':'中间'};
+const fown=x=>x[2]>0&&x[4]>0;
+const fmul=x=>{const c=x.sc||1,q=x.pr;return!fback(x)?[x[2]*c,x[4]*c]:q?fown(x)?[Math.sqrt(q[0]*x[2])*c,Math.sqrt(q[2]*x[4])*c]:[q[0]*c,q[2]*c]:null};
+const fband=(e,x)=>{const m=fmul(x);return e>0&&m?[e*m[0],e*m[1]]:[null,null]};
+// 这家用哪组预测：逐家做的还没过期就用它，否则用每周更新算的
+const feps=x=>{const f=FC.c[x.t],ok=!!f&&!fcOld(x.t,x);return{ok,e:ok?f.eps:x.est&&x.est.slice(1)}};
+// 给每家记下同行现在的倍数：x.ex.pr=[低四分位, 中位, 高四分位, 几家]。不含自己、亏损、100 倍以上和刚合并拆分的；不到 5 家就不算。g 是代码到行业
+const fpeers=(L,g)=>{const G={},key=x=>g(x.t)+(x.k==='F'?'F':'');for(const x of L){const e=(feps(x).e||[])[1],v=x.p/e;if(e>0&&v<100&&!/^刚/.test(x.why||''))(G[key(x)]=G[key(x)]||[]).push([x.t,v])}
+ for(const x of L){const a=(G[key(x)]||[]).filter(r=>r[0]!==x.t).map(r=>r[1]).sort((a,b)=>a-b),q=z=>{const k=(a.length-1)*z,i=Math.floor(k);return a[i]+(a[Math.min(i+1,a.length-1)]-a[i])*(k-i)};x.ex.pr=a.length<5?null:[q(.25),q(.5),q(.75),a.length]}};
+const fv1=(p,e,x,k)=>{const mid=x[3];if(!(e>0))return'偏贵';const h=need18(p,e,x[5],mid?Math.min(18,mid):18)>.18;if(fback(x)&&(k==='B'||!fmul(x)))return h?'偏贵':'看不清';const[lo,hi]=fband(e,x);return p<lo?(h?'中间':'便宜'):p>hi||h?'偏贵':'中间'};
 // 现价不到区间下限的 65%，说明市场给的倍数早就变了，改用往现价靠一半的折中区间。理由见 update.py 里的 FAR
-const fcV=(e,p,x,k)=>{if(!fback(x)&&e[1]>0&&p<.65*e[1]*x[2]){const q=Math.sqrt(p/(e[1]*x[2])),y=[...x];y[2]*=q;y[4]*=q;return{...fcU(e,p,y,k),lo5:e[1]*x[2],hi5:e[1]*x[4]}}return fcU(e,p,x,k)};
-const fcU=(e,p,x,k)=>{const v=fv1(p,e[1],x,k);let cut=0,to='';if(v==='便宜'||v==='中间')for(cut=1;cut<95;cut++){to=fv1(p,e[1]*(1-cut/100),x,k);if(to!==v)break}const[a,b]=p/e[1]>100||fback(x)&&k==='B'?[null,null]:fband(e[1],x);return{v,low:fv1(p,e[0],x,k),cut,to,lo:a,hi:b,lo5:null,hi5:null,pe:e[1]>0?p/e[1]:null,back:fback(x)}};
+const fcV=(e,p,x,k)=>{const w=fback(x)&&k==='B'?null:fmul(x);if(w&&e[1]>0&&p/e[1]<=100&&p<.65*e[1]*w[0]){const y=[...x];y.pr=x.pr;y.sc=Math.sqrt(p/(e[1]*w[0]));return{...fcU(e,p,y,k),lo5:e[1]*w[0],hi5:e[1]*w[1]}}return fcU(e,p,x,k)};
+const fcU=(e,p,x,k)=>{const v=fv1(p,e[1],x,k);let cut=0,to='';if(v==='便宜'||v==='中间')for(cut=1;cut<95;cut++){to=fv1(p,e[1]*(1-cut/100),x,k);if(to!==v)break}const[a,b]=p/e[1]>100||fback(x)&&k==='B'?[null,null]:fband(e[1],x);return{v,low:fv1(p,e[0],x,k),cut,to,lo:a,hi:b,lo5:null,hi5:null,pe:e[1]>0?p/e[1]:null,back:fback(x),mul:k==='B'&&fback(x)?null:fmul(x)}};
 // 新财报、拆股或股价跳变之后，旧预测不能再用
 const fcOld=(t,x)=>{const f=FC.c[t];return !f.end.includes(x.end)||f.until&&x.date>f.until||x.p<f.p*.6||x.p>f.p*1.6};
 // 本站模型用在 2023 年以后记录上的误差中位数，按行业
