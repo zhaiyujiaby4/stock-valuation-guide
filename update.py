@@ -52,7 +52,7 @@ UNR, UNI, EMD = 'EquitySecuritiesFvNiUnrealizedGainLoss', 'UnrealizedGainLossOnI
 MERGED = {'VMRK': '2026-08-17'}
 SPUN = {'APTV': ('2026-04-01', 1.157)}      # 雅虎漏记的分拆：(日期, 比例)。每 3 股分到 1 股 Versigent，前一天收盘 69.44，Versigent 首日开盘 28.27：69.44 ÷ (69.44 − 28.27 ÷ 3)
 AUTO = [EQS, GLI, DEQ, UNI, UNR, EMD]   # 没有人工指定时，取第一个最近一年有数的科目
-INV = {**{t: [] for t in 'SR NDSN MMM ORA ETR D AEE DUK SO XEL DTE FE PNW EVRG AEP WEC ES LNT TXNM BX KKR CG GLXY FLR'.split()},
+INV = {**{t: [] for t in 'SR NDSN MMM ORA ETR D AEE DUK SO XEL DTE FE PNW EVRG AEP WEC ES LNT TXNM BX KKR CG GLXY FLR STEP FWONA'.split()},
        # 3M 填的是累计余额不是当季数，福陆的全年数和前三季口径不同，都改按公告逐季剔；奥玛特是每季都有的税收抵免出售；受监管公用事业的核电退役基金涨跌由监管账户抵消、不进利润；
        # 黑石、KKR、凯雷的投资收益有一大半归外部投资人；Galaxy 的主业就是持有数字资产
        'CNP': [], 'BIIB': [],      # 森特波因特有方向相反的挂钩债务，两边都不剔；渤健申报的正负号前后不一
@@ -88,6 +88,7 @@ FORMS = ('10-Q', '10-K', '20-F', '40-F', '6-K')
 
 # ---------- 口径 ----------
 # E 市盈率  B 市净率  C 市现率（股价÷营运现金流）  S 市销率  F 股价÷营运资金（房地产信托，只用在最新一期）。前面的不能用才轮到后面
+UPC = set('BROS CRGY EE FOUR HESM KNTK LB MGY PR RPRX RRR SEI SYM VNOM YOU'.split())
 FIN = ('银行', '保险', '金融服务')
 def chain(kind, group):
     if group == '银行': return 'B'
@@ -230,9 +231,34 @@ def pref_docs(t, cik):
         open(p, 'w', newline='\n').write('{"seen":' + json.dumps(d['seen']) + ',"pref":[\n' + ',\n'.join(json.dumps(x) for x in d['pref']) + ']}')
     return d['pref']
 
+# 在美国上市不久、本国早就上市的：上市前的股价用本国原股 × 每份存托凭证合几股 ÷ 当天汇率
+ABROAD = {'SKHY': ('000660.KS', .1, 'KRW')}
+def yahoo(t): return cached(f'm_{t}', lambda: fetch(f'https://query1.finance.yahoo.com/v8/finance/chart/{t}?period1=1199145600&period2={int(time.time()) + 86400}&interval=1d&events=split%2Cdiv', 'Mozilla/5.0', .2))
+def days(chart):
+    r = chart['chart']['result'][0]; off = r['meta'].get('gmtoffset', 0); q = r['indicators']
+    return {str(D.datetime.fromtimestamp(s + off, D.timezone.utc).date()): (p, a) for s, p, a in zip(r['timestamp'], q['quote'][0]['close'], (q.get('adjclose') or q['quote'])[0].get('adjclose') or q['quote'][0]['close']) if p}
+def with_home(chart, t):
+    """接上本国股价，并算出美国价格比本国贵多少"""
+    code, ratio, cur = ABROAD[t]; r = chart['chart']['result'][0]; q = r['indicators']; us = days(chart); h = yahoo(code); kr, fx = days(h), days(yahoo(cur + '=X'))
+    rate = lambda d: next((fx[x][0] for x in (iso_ago(d, n) for n in range(10)) if x in fx), None)
+    usd = {d: (p * ratio / rate(d), a * ratio / rate(d)) for d, (p, a) in kr.items() if rate(d)}
+    day = max(d for d in us if d in usd); start = min(us); old = [d for d in sorted(usd) if d < start]
+    noon = lambda d: int(D.datetime.fromisoformat(d + 'T12:00:00+00:00').timestamp())
+    join = us[start][1] / us[start][0]                                   # 复权价在上市日接平
+    k = usd[old[-1]][0] / usd[old[-1]][1] * join
+    r['timestamp'] = [noon(d) for d in old] + r['timestamp']
+    q['quote'][0] = {'close': [usd[d][0] for d in old] + q['quote'][0]['close']}
+    q['adjclose'][0]['adjclose'] = [usd[d][1] * k for d in old] + q['adjclose'][0]['adjclose']
+    ev = r.setdefault('events', {}).setdefault('dividends', {})
+    for v in h['chart']['result'][0].get('events', {}).get('dividends', {}).values():
+        d = str(D.datetime.fromtimestamp(v['date'] + 32400, D.timezone.utc).date())
+        if d < start and rate(d): ev['home' + d] = {'date': noon(d), 'amount': v['amount'] * ratio / rate(d)}
+    return chart, [code, start, day, round(us[day][0] / usd[day][0] - 1, 3)]
+
 def load(c, cik):
     t = c['t']; k = int(cik.get(t) or 0)
-    chart = cached(f'm_{t}', lambda: fetch(f'https://query1.finance.yahoo.com/v8/finance/chart/{t}?period1=1199145600&period2={int(time.time()) + 86400}&interval=1d&events=split%2Cdiv', 'Mozilla/5.0', .2))
+    chart = yahoo(t)
+    if t in ABROAD: chart, c['home'] = with_home(chart, t)
     if not c['group']: return chart, None
     F, ciks = {}, [k] + [int(x) for x in c['cik'].split('+') if x]     # 换过登记号的公司，新旧两个号都读
     for n in ciks:
@@ -554,7 +580,7 @@ def mixed(A, e):
     return any(z == e and s and gap(s, e) > 150 and any(a and s <= a and b < e and y[0] and y[1] > x[1] for (a, b), y in A.items()) for (s, z), x in A.items())
 # 税后数跟按统一税率算的差很多、或者填错季度的：这里先不剔，公告写明的税后数在 onetime.js
 BIZFIX = {'WDC': ['2024-12-27'], 'DUK': ['2026-03-31'], 'NOC': ['2025-06-30'], 'WTW': ['2024-12-31'], 'CPAY': ['2024-12-31', '2026-03-31'], 'OMC': ['2025-12-31'], 'PHM': ['2025-03-31'], 'SWK': ['2026-07-04'],
-          'ASH': ['2024-06-30', '2025-03-31', '2025-06-30'], 'CMI': ['2024-06-30'], 'INGR': ['2026-06-30']}      # 出售业务的科目填的是累计数或别的季度，那一季并没有这笔
+          'ASH': ['2024-06-30', '2025-03-31', '2025-06-30'], 'CMI': ['2024-06-30'], 'INGR': ['2026-06-30'], 'LGND': ['2025-12-31']}      # 出售业务的科目填的是累计数或别的季度，那一季并没有这笔
 TWICE = []
 Q4 = load_json('q4.json')      # 业绩公告里写的第四季单季每股盈利：{代码: {季末: 数}}。同一行的全年数跟财报一致才收
 READ = load_json('checked_range.json')      # 逐份看过公告的季度范围：{代码: [最早季末, 最晚季末]}。范围里没写进 onetime.js 的，就是没有大额一次性项目
@@ -621,16 +647,19 @@ def build(c, chart, F, spy, fx):
     np, sp = [merge([first(F, g, *a) for g in tags]) for tags, a in ((NI, (uu,)), (SH, ('shares', up)))]
     def eps(g):      # 财报里偶尔把每股数填错（-0.10 填成 -100），和净利润÷股数差 20 倍以上的不用
         fix = lambda q, w: (-w[0], *w[1:]) if q in np and q in sp and np[q][0] < 0 < w[0] and abs(w[0] * sp[q][0] / ratio / -np[q][0] - 1) < .3 else w      # 亏损写成了正数
-        return {q: fix(q, w) for q, w in first(F, g, us, dn).items() if not (q in np and q in sp and sp[q][0] > 0 and abs(w[0]) > 20 * abs(np[q][0] / sp[q][0] * ratio) + 1)}
+        A = first(F, g, us, dn); top = max((e for _, e in A), default='')      # 最近一年半的，公司事后更正过就用更正后的数，不然拿全年减前三季会错；申报日仍记第一次
+        for (a, e), (v, f) in latest(F, g, us).items():
+            if a and gap(e, top) < 560: A[a, e] = (v * dn(f, e), A[a, e][1])
+        return {q: fix(q, w) for q, w in A.items() if not (q in np and q in sp and sp[q][0] > 0 and abs(w[0]) > 20 * abs(np[q][0] / sp[q][0] * ratio) + 1)}
     if t == 'BRK-B':      # 2021 年以前的财报只填 A 类股的每股盈利，一股 A 等于 1500 股 B
         eps0 = eps; eps = lambda g: {q: (w[0] / 1500, *w[1:]) if abs(w[0]) > 200 else w for q, w in eps0(g).items()}
     E = merge([turn(eps(g)) for g in EPS])
     N = merge([turn(first(F, g, uu)) for g in NI])
     shares = {}
     for g in SH:
-        best = {}
+        best = {}; base = first(F, SH[3], 'shares', up) if g == SH[0] else {}      # 摊薄股数不会比基本股数少一大截。少了的，是只填了其中一类股（如 UHAL 只填有投票权的）
         for (s, e), (v, f) in first(F, g, 'shares', up).items():
-            if s and v > 0 and (e not in best or gap(s, e) < best[e][0]): best[e] = (gap(s, e), v / ratio)
+            if s and v > 0 and v > .5 * base.get((s, e), (0,))[0] and (e not in best or gap(s, e) < best[e][0]): best[e] = (gap(s, e), v / ratio)
         for e, (_, v) in best.items(): shares.setdefault(e, v)
     for e, v in N.items():      # 封面股数兜底
         if e not in shares:
@@ -790,6 +819,23 @@ def build(c, chart, F, spy, fx):
         for u in F.get(g, {}).values():
             for _, e, _, f in u:
                 if e not in born or f < born[e]: born[e] = f
+    # 现金流、营收是整家公司的，每股数用的却只是上市的那类股。别人还占着不少的，只算归本公司股东的那一份。
+    # 管理层或原股东直接持有运营公司份额的（UPC），按净利润里归本公司的比例；子公司有外部股东的，只扣掉分给他们的利润（利润很薄时，按比例算会失真）
+    NP, PL = flow([NI[2], NI[3], NI[1]]), flow([NI[4]]); mine = []
+    if t in UPC and group not in FIN:      # 有的没标合并净利润，用税前利润减所得税
+        A, B = flow(PRE), flow(TAXES); PL = {**{e: (A[e][0] - B[e][0], *A[e][1:]) for e in A if e in B}, **PL}
+    if group not in FIN and group != '房地产信托':
+        for x in rows:
+            q = [x['end']] if ann else four(ends, x['end']) or []; n, p, k = [sum(d[z][0] for z in q) if q and all(z in d for z in q) else 0 for d in (NP, PL, CF)]
+            mine.append((n / p if p and .05 < n / p <= 1.02 else None) if t in UPC else 1 - (p - n) / k if n and p and k > 0 and 0 <= p - n < .8 * k else None)
+        ok = [v for v in mine if v]
+        if len(ok) >= 4 and st.median(ok) < .95:      # 单看四季会被一次性项目带偏，取当时最近四个数的中位数
+            for i, x in enumerate(rows):
+                a = [v for v in mine[:i + 1] if v][-4:] or ok[:1]; x['own'] = min(1, st.median(a))
+                for k in ('C', 'S', 'sb', 'cx') if t in UPC else ('C', 'cx'): x[k] = x[k] and x[k] * x['own']
+                if t in UPC and x['sh']:      # 一次性项目也是整家公司的，只剔除归本公司股东的那一份（公告里人工核对的本来就是每股数，不用折）
+                    h = x['items'][5] / x['sh']; x['e'], x['a'] = [x['E'] - (x['E'] - v - h) * x['own'] - h for v in (x['e'], x['a'])]
+                    x['items'] = [v and v * x['own'] for v in x['items'][:5]] + x['items'][5:]
     late = 300 if ann else 150
     for x in rows:
         if gap(x['end'], x['filed']) > 100 and gap(x['end'], born.get(x['end'], x['filed'])) >= 15: x['filed'] = min(x['filed'], born.get(x['end'], x['filed']))
@@ -1020,7 +1066,7 @@ def build(c, chart, F, spy, fx):
             e = newest(CC, limit=stale) if ok else None
             lever = [bs['end'], None if hid else bn(add('owe')), bn(add('cash')) if bs['cash'] else None, bn(add('far')) if bs['far'] else 0, bn(total(CC, e)) if e else None, a, int(t in ARM)]
         elif a: lever = [None, None, None, 0, None, a, int(t in ARM)]
-    extra += [lever, mar or (1 if cut and bs else None), PT]      # 1：最近一年拆出过业务，几个季度合不到一起
+    extra += [lever, mar or (1 if cut and bs else None), PT] + ([round(x['own'], 2), int(t in UPC)] if x.get('own') else [])      # 1：最近一年拆出过业务，几个季度合不到一起
     ago = [y for y in rows if 330 <= gap(y['end'], x['end']) <= 400]
     yoy = lambda k: round(x[k] / ago[-1][k] - 1, 3) if ago and x[k] is not None and ago[-1][k] and ago[-1][k] > 0 and k not in {**x.get('kept', {}), **ago[-1].get('kept', {})} else None
     if len(own) > 1 and len(own[1]) > 3: yoy0 = yoy; yoy = lambda k: None if k == 'e' else yoy0(k)
@@ -1104,6 +1150,29 @@ def tocheck(jumps, now, info, cik):
             f.write(f'### 盈利突变、等人核对公告的 {len(out)} 家\n\n' + ''.join('| ' + ' | '.join('' if v is None else str(v) for v in z) + ' |\n' + ('|---' * len(head) + '|\n' if z is head else '') for z in [head] + out))
     return out
 
+def uncovered(cos, cik):
+    """市值大、网站却没收录的公司，写进 data/missing.csv。证监会的名单大致按市值从大到小排，看前 1500 名（约 40 亿美元以上）里纽交所和纳斯达克的。
+    上次已经列过的不再提醒，只提醒新出现的（新上市、新到美国挂牌、市值涨上来的）"""
+    p = os.path.join(HERE, 'data', 'missing.csv'); head = ['代码', '公司', '市值名次', '交哪种财报', '第一份财报', '行业']
+    old = {r['代码']: r for r in csv.DictReader(open(p, encoding='utf-8-sig'))} if os.path.exists(p) else {}
+    have = {c['t'] for c in cos}
+    try:
+        L = cached('exchange', lambda: fetch('https://www.sec.gov/files/company_tickers_exchange.json', SEC_UA))['data']
+        seen = {a[0] for a in L if a[2] in have} | {int(x) for c in cos for x in c['cik'].split('+') if x}; want = []
+        for i, (n, name, t, ex) in enumerate(L[:1500]):
+            if n not in seen and ex in ('Nasdaq', 'NYSE'): seen.add(n); want.append((i + 1, n, t, ' '.join(w.capitalize() if w.isalpha() and w.isupper() and len(w) > 3 else w for w in name.split())))
+        def one(a):
+            i, n, t, name = a
+            if t in old: return {**old[t], '市值名次': i}
+            d = cached(f'c_{t}', lambda: fetch(f'https://data.sec.gov/submissions/CIK{n:010d}.json', SEC_UA, .13)); f = d['filings']['recent']
+            form = '季报' if '10-Q' in f['form'] else '年报' if {'20-F', '40-F'} & set(f['form']) else '没有'
+            return dict(zip(head, [t, name, i, form, min((x for x, y in zip(f['filingDate'], f['form']) if y in ('10-Q', '10-K', '20-F', '40-F')), default=''), d['sicDescription']]))
+        with ThreadPoolExecutor(5) as ex: out = [r for r in ex.map(one, want) if not re.search('fund|acquisition|blank check|commodity contracts', r['公司'] + r['行业'], re.I) and not re.search(r'physical (gold|silver)|pimco', r['公司'], re.I)]
+    except Exception as e: print('  没收录的大公司没查成', repr(e)[:90]); out = list(old.values())
+    with open(p, 'w', newline='', encoding='utf-8-sig') as f: w = csv.DictWriter(f, head, lineterminator='\n'); w.writeheader(); w.writerows(out)
+    if old: tell('市值大、网站还没收录的，新出现', [f"{r['公司']}（{r['代码']}，第 {r['市值名次']} 名，{r['交哪种财报']}）" for r in out if r['代码'] not in old])
+    return {r['代码']: [r['公司'], '年季没'.index(r['交哪种财报'][0])] for r in out}
+
 def fresh_ffo(now):
     """最新一期真正用营运资金当尺子的信托"""
     k = COLS.index('k'); return [r[0] for r in now if r[k] == 'F']
@@ -1151,7 +1220,7 @@ def get(path):
     p = os.path.join(HERE, 'data', path)
     if not os.path.exists(p): return None
     s = open(p, encoding='utf-8').read(); return json.loads(s[s.index('=') + 1:].rstrip().rstrip(';'))
-def fname(t): return t.replace('-', '_')
+def fname(t): return t.replace('-', '_') + '_' * bool(re.fullmatch(r'CON|PRN|AUX|NUL|(COM|LPT)\d', t))      # CON 这类名字 Windows 不让当文件名，后面加一横。网页里的 need('t/…') 要跟着改
 
 def byhand(t, hist):
     """最新一期是不是人工从公告里取的。2 只有最近一两期，3 连过去几年的季度也补了"""
@@ -1168,7 +1237,9 @@ def main():
     if os.path.exists(SHEETS): _sheets.update(json.load(open(SHEETS, encoding='utf8')))
     if os.path.exists(HANDS): _hands.update(json.load(open(HANDS, encoding='utf8')))
     def grab(c):
-        try: return c['t'], load(c, cik)
+        try:
+            if c['cik'] and c['t'] not in cik: cik[c['t']] = int(c['cik'].split('+')[-1])      # 名单里没有这个代码的，用表里填的登记号
+            return c['t'], load(c, cik)
         except Exception as e: return c['t'], str(e)
     with ThreadPoolExecutor(10) as ex: got = dict(ex.map(grab, [plain('SPY')] + [plain(x + '=X') for x in curs] + cos))
     def rate():
@@ -1199,7 +1270,7 @@ def main():
         if t in oldnow and h: now.append(oldnow[t]); hist[t] = h
     if not REBUILD:
         lost = [t for t in oldnow if t not in hist]
-        if len(now) < .97 * len(oldnow) or len(bad) > .05 * len(cos) + 5: raise SystemExit(f'这次少了太多公司，停止更新：{lost[:20]}')
+        if len(now) < .97 * len(oldnow) or len([t for t in bad if t in oldnow]) > .05 * len(oldnow) + 5: raise SystemExit(f'这次少了太多公司，停止更新：{lost[:20]}')
         for t, a in hist.items():        # 已经发布过的记录不来回改
             h = {r[2]: r for r in get(f't/{fname(t)}.js') or []}
             hist[t] = [h[r[2]] if r[2] in h and same(h[r[2]], r) else r for r in a]
@@ -1222,7 +1293,7 @@ def main():
     chg = {r[0]: B[r[0]] for r in now if r[0] in B and [r[2], r[6], r[20]] != [B[r[0]][i] for i in (0, 3, 4)]}
     big = sorted(s for s, a in seasons.items() if len(a) >= 200)
     late = fresh(now, cik); print('新业绩已公布、正式财报还没提交的', len(late), '家：', ' '.join(late))
-    put('now.js', 'DB=' + js(dict(date=date, cols=COLS, co=info, skip=skip, now=now, seasons=sorted(seasons, reverse=True), total=len(every), rate=tn, first=big[0] if big else '', score=scorecard(every), score1=scorecard(apart(every)), late=late, two=sorted(READ), ffo={t: [*FFO[t]['b'], next((e for a, e in FFO_OLD if a == t), '')] for t in fresh_ffo(now)}, chg=[base['date'], chg],
+    put('now.js', 'DB=' + js(dict(date=date, cols=COLS, co=info, skip=skip, now=now, seasons=sorted(seasons, reverse=True), total=len(every), rate=tn, first=big[0] if big else '', score=scorecard(every), score1=scorecard(apart(every)), late=late, miss=uncovered(cos, cik), home={c['t']: c['home'] for c in cos if c.get('home') and c['t'] in hist}, two=sorted(READ), ffo={t: [*FFO[t]['b'], next((e for a, e in FFO_OLD if a == t), '')] for t in fresh_ffo(now)}, chg=[base['date'], chg],
         by={k: scorecard([r for r in every if r[6] == k]) for k in 'EBCS'})) + ';\n')
     table(now, info, 'latest'); table(sorted(every, key=lambda r: (r[1], r[0]), reverse=True), info, 'history')
     tocheck(jumps, now, info, cik)

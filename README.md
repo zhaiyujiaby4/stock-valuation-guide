@@ -1,6 +1,6 @@
 # 财报季估值数据库
 
-约 1000 家美股公司，每周自动更新。按行业选市盈率、市净率、市现率或市销率，再跟每只股票自己的过去比。
+约 1,270 家美股公司，每周自动更新。按行业选市盈率、市净率、市现率或市销率，再跟每只股票自己的过去比。
 
 [打开网站](https://zhaiyujiaby4.github.io/stock-valuation-guide/)
 
@@ -10,24 +10,28 @@
   - 每家还可能有三项：`a` 公司调整后口径的财年指引（年、截止月、低、高），`k` 公司口径比本站一年多多少，`f` 盈利快速上升的公司，后几季都保持下一季水平时四季合计多少
 - `guide_find.py`、`data/guide_todo.csv`：每周更新后自动找出已发新业绩公告、而本站指引还是上一次的公司，附公告链接和找到的指引原句。只列清单，数字要人核对后再写进 `guide.js`
 - `ffo.json`：房地产信托的每股营运资金，从季度业绩公告里抄，同一家口径不变。每个财报季要补一次；没补之前沿用上一期，页面会写明。SPG、KRG、VTR、CCI、AHR 历史不够，AGNC、NLY、STWD、RYN、WY 没有收录，都仍看经营现金流
-- `data/extra/hand_sheets.json`：39 家公司的借款和现金由人工从公告里抄，带来源。财报日期更新后以财报为准
+- `data/extra/hand_sheets.json`：40 家公司的借款和现金由人工从公告里抄，带来源。财报日期更新后以财报为准
   文件里还有这次指引和上次的比较（调高、调低、不变、收窄、首次给出）
 - `onetime.js`：公司在业绩公告里写明的大额一次性项目，逐条对过原文，带公告链接。更新程序会从对应季度的盈利里去掉，过了那几季就不影响现在的数。每个财报季要重新整理一次，旧条目要留着，明年算“比上年”时还要用
 - `model.json`：估算未来一年盈利的模型，用 2012 年以来的公开财报算出，更新程序直接读取。2023 年以后的旧记录里，误差中位数约 16%。盈利一年涨了 50% 以上、平时看市盈率的公司，如果最近两季乘 2 比模型高，中间值往它靠一半
 - `companies.csv`：公司名单。想加公司，就加一行代码、中文名、英文名和行业，运行一次更新程序
 - 市场共识：`private.json` 是加密文件（AES-256-GCM，密钥由密码经 PBKDF2-SHA256 60 万次算出），网页输入密码后在浏览器里解开，密码不上传，也不在仓库里。用户也可以自己填，只存在浏览器的 localStorage（键名 `cons`）。从自己电脑上直接打开 index.html 时读仓库外面的 `../共识_只在本机/共识.js`。仓库里不要放任何没加密的共识数字，也不要放密码。
 - `adjusted.js`：43 家公司自己公布的“调整后”每股盈利，最近四季相加，人工从季报公告里取。公司出新财报后网页会自动不显示旧数
-- `data/extra/year/`：39 家平时只发普通公告的外国公司，最近四季合计由人工从公告里取，带公告链接。每个财报季要手动更新一次，不更新就停在旧的截止日
+- `data/extra/year/`：40 家平时只发普通公告的外国公司，最近四季合计由人工从公告里取，带公告链接。每个财报季要手动更新一次，不更新就停在旧的截止日
 - `update.py`：更新程序，只需要 Python，运行 `python update.py`。里面的 `TAXONE` 是人工核对过的 5 家公司一次性税收影响（高通、IBM、库博、Vicor、捷邦安全），过了那几季会自动失效
 - `data/latest.csv`：最新一次计算。`data/history.csv`：每个财报季的历史记录
 - `data/latest_en.csv`、`data/history_en.csv`：同样的数据，英文表头
 - `data/check.csv`：每周更新时自动找出“最新一季盈利突然变了样”的公司（跟去年同季、前三季平均都差很多），多半是一次性收入或损失还没剔除，等人去核对公告。GitHub 每次运行的摘要页也会列出来。核对完，把项目写进 `onetime.js`，或者把财报截止日填进 `checked.json`，下次就不再列。这个规则能抓到大约四分之三的大额项目，不是全部
+- `data/missing.csv`：每周更新时自动列出“市值大、但网站还没收录”的公司（看证监会名单前 1,500 名里纽交所和纳斯达克的），写明是交季报还是只交年报。新出现的会在 GitHub 的运行摘要里提醒。网页搜索这些公司时会说明没收录的原因
+- SK 海力士（SKHY）2026-07-10 才到美国上市，以前的股价用韩国原股（000660.KS）按汇率和 10 比 1 折算，写在 `update.py` 的 `ABROAD`。两地差价每周自动算，显示在公司页
+- 有一部分属于别的股东的公司，现金流只算归本公司股东的那一份。管理层或原股东直接持有运营公司份额的（`update.py` 的 `UPC`），营收和一次性项目也这样折
+- 最近一年半的每股盈利，公司事后更正过的，用更正后的数
 - `data/base.json`：上一次更新时各家的结论，用来列出“这次更新的变化”。同一天重算不会改动它。
 - 每周更新时还会自动检查：没出新财报每股数却变了的、增速和两年每股数对不上的、股数一年多了三成以上（可能是合并）的、每股数乘倍数不等于股价的。有问题会列在 GitHub 运行的摘要页上。反向合并的公司写进 `update.py` 的 `MERGED`，一年内不下结论。
-- `checked_range.json`：哪些公司、从哪一季到哪一季，逐份看过业绩公告。目前 837 家。范围里的季度不再打星号，“比上年”的增速也会显示。每个财报季核完新公告，把后一个日期往后改
+- `checked_range.json`：哪些公司、从哪一季到哪一季，逐份看过业绩公告。目前 889 家。范围里的季度不再打星号，“比上年”的增速也会显示。每个财报季核完新公告，把后一个日期往后改
 - `q4.json`：第四季单季每股盈利的公告实际数。财报通常只给全年数，程序用全年减前三季推算；一年里股数变化大时会有偏差，所以公告里写明的直接用实际数
 - 投资涨跌默认从盈利里去掉。受监管的公用事业公司不去掉（核电退役基金的涨跌由监管账户抵消，本来就不进利润），名单在 `update.py` 的 `INV`
-- `data/extra/hand/`：换过财年的公司，财报里缺一个单季数，从业绩公告里人工补（目前只有 FERG）
+- `data/extra/hand/`：换过财年的公司，财报里缺一个单季数，从业绩公告里人工补（FERG）。FWONA 的每股盈利在财报里按股票类别分开填，程序读不到，也在这里补，每个财报季要更新
 - “过去四季”必须首尾相接。换过财年、或同一季写了两个相近截止日的公司，不会再把重叠的季度加在一起
 - 公司已经公布新业绩、但正式财报还没提交的，网页会提示日期和公告链接，数字等正式财报出来再换
 - `data/now.js`、`data/t/`、`data/s/`、`data/extra/`：网页和更新程序用的数据，不用手动改
@@ -55,6 +59,6 @@
 
 ## English
 
-Valuations of about 1,000 US-listed companies, updated every week. Each industry uses the measure that suits it: P/E, P/B, price to cash flow or price to sales. [Open the English site](https://zhaiyujiaby4.github.io/stock-valuation-guide/?lang=en). For learning only, not investment advice.
+Valuations of about 1,270 US-listed companies, updated every week. Each industry uses the measure that suits it: P/E, P/B, price to cash flow or price to sales. [Open the English site](https://zhaiyujiaby4.github.io/stock-valuation-guide/?lang=en). For learning only, not investment advice.
 
 Each company page also lists debt less cash, how many times profit covers interest, and up to six years of gross and operating margins. These come from SEC filings and do not affect the verdict. Banks, insurers and most financial companies are left out.
