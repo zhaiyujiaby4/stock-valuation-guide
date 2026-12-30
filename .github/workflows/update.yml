@@ -16,6 +16,8 @@ jobs:
       - run: python3 update.py
       - run: python3 guide_find.py      # 只列待更新的指引清单，出错不影响上面的更新
         continue-on-error: true
+      - run: python3 once_find.py       # 只列新公告里的一次性项目，等人核对
+        continue-on-error: true
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
