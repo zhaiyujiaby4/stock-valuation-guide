@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>这只股票贵不贵？财报季估值数据库</title>
+<title>佳佳的美股调研分析</title>
 <meta name="description" content="约 1000 家美股公司，输入名字就能查。每周自动更新，按行业选市盈率、市净率、市现率或市销率，零基础也能看懂。">
 <style>
 :root{--ink:#172c3b;--mut:#5b6870;--line:#dcdfdc;--bg:#f8f7f2;--card:#fff;--teal:#087f83;--g:#2e7d4f;--y:#946000;--r:#b3392c;--n:#5f6b73}
@@ -64,7 +64,7 @@ html[lang=en] body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,s
 </style>
 </head>
 <body>
-<header><div><div class="lang" id="lang" role="group" aria-label="语言 / Language"><button data-l="zh" lang="zh-CN">中文</button><button data-l="en" lang="en">English</button></div><h1 data-en="Is this stock expensive?">这只股票贵不贵？</h1><p data-en="<span class='n'></span> US-listed companies, updated every week. We pick the measure that suits each industry, then compare each stock with its own past."><span class="n"></span> 家美股公司，每周自动更新。先按行业选对尺子，再跟它自己的过去比。</p></div></header>
+<header><div><div class="lang" id="lang" role="group" aria-label="语言 / Language"><button data-l="zh" lang="zh-CN">中文</button><button data-l="en" lang="en">English</button></div><h1 data-en="Jiajia’s US Stock Research">佳佳的美股调研分析</h1><p data-en="<span class='n'></span> US-listed companies, updated every week. We pick the measure that suits each industry, then compare each stock with its own past."><span class="n"></span> 家美股公司，每周自动更新。先按行业选对尺子，再跟它自己的过去比。</p></div></header>
 <div class="find" role="search"><div><form class="box" id="form"><input id="q" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list"><button data-en="Search">搜索</button></form><ul id="sug" role="listbox" hidden></ul></div></div>
 <nav class="tabs" id="tabs"><div><a href="?v=co" data-v="co" data-en="Company">看一家公司</a><a href="?v=list" data-v="list" data-en="All stocks">全部公司</a><a href="?v=etf" data-v="etf" data-en="Sector ETFs">板块 ETF</a><a href="?v=cons" data-v="cons" data-en="Consensus">共识对比</a><a href="?v=how" data-v="how" data-en="Method">方法说明</a></div></nav>
 <main>
@@ -796,7 +796,7 @@ const META=document.querySelector('meta[name=description]'),META_ZH=META.content
 const opts=(id,a)=>{const v=$(id).value;$(id).innerHTML=a.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');$(id).value=v};
 const score=s=>Object.entries(s).map(([v,a])=>`<tr><td>${V(v)}</td><td>${a[0].toLocaleString('en-US')}</td><td>${sg(a[1])}</td><td>${a[2]}%</td></tr>`).join('');
 function setLang(l){
- L=l;document.documentElement.lang=T('zh-CN','en');document.title=T(TITLE_ZH,'Is this stock expensive? Earnings season valuation database');
+ L=l;document.documentElement.lang=T('zh-CN','en');document.title=T(TITLE_ZH,'Jiajia’s US Stock Research');
  META.content=T(META_ZH,'About 1,000 US-listed companies. Type a name to see whether the stock is cheap or expensive compared with its own past, in plain English.');
  TXT.forEach(([e,z,n])=>e.innerHTML=T(z,n));
  document.querySelectorAll('.n').forEach(e=>e.textContent=NOW.length.toLocaleString('en-US'));$('hand').textContent=Object.values(DB.co).filter(c=>c[4]).length;$('nq').textContent=Object.values(DB.co).filter(c=>c[3]>1).length;$('na').textContent=Object.values(DB.co).filter(c=>c[3]===1).length;

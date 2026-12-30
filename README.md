@@ -1,4 +1,4 @@
-# 财报季估值数据库
+# 佳佳的美股调研分析
 
 约 1,270 家美股公司，每周自动更新。按行业选市盈率、市净率、市现率或市销率，再跟每只股票自己的过去比。
 
@@ -61,7 +61,7 @@
 
 © 2026 zhaiyujiaby4，保留所有权利。详见 `LICENSE`。只用于学习，不是投资建议。
 
-## English
+## English: Jiajia’s US Stock Research
 
 Valuations of about 1,270 US-listed companies, updated every week. Each industry uses the measure that suits it: P/E, P/B, price to cash flow or price to sales. [Open the English site](https://zhaiyujiaby4.github.io/stock-valuation-guide/?lang=en). For learning only, not investment advice.
 
