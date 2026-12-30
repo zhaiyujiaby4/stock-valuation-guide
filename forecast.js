@@ -59,7 +59,7 @@ const need18=(p,x,d,m)=>{let a=-.5,b=1.5;for(let i=0;i<50;i++){const g=(a+b)/2,q
 // 用 2013 年以来的 9,399 条旧记录试过：区间中点离一年后市场真给的倍数，典型误差 46%；原来的“每年增长 10% 到 18%”是 62%。按公司自己的增速给倍数更差（68%），所以没有用
 // 先看市净率的公司（k 是 B）不这样做，利润在高点时会显得太便宜
 const fback=x=>!x[2]||x[4]/x[2]>2;
-const fown=x=>x[2]>0&&x[4]>0;
+const fown=x=>x[2]>0&&x[4]>0&&x[4]<=10*x[2];      // 自己过去的倍数上下差 10 倍以上，是盈利接近零的年份撑出来的，不能用，只看同行
 const fmul=x=>{const c=x.sc||1,q=x.pr;return!fback(x)?[x[2]*c,x[4]*c]:q?fown(x)?[Math.sqrt(q[0]*x[2])*c,Math.sqrt(q[2]*x[4])*c]:[q[0]*c,q[2]*c]:null};
 const fband=(e,x)=>{const m=fmul(x);return e>0&&m?[e*m[0],e*m[1]]:[null,null]};
 // 这家用哪组预测：逐家做的还没过期就用它，否则用每周更新算的
