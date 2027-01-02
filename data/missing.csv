@@ -1,208 +1,211 @@
 ﻿代码,公司,市值名次,交哪种财报,第一份财报,行业
-NVS,Novartis AG,37,年报,2010-01-26,Pharmaceutical Preparations
+NVS,Novartis AG,38,年报,2010-01-26,Pharmaceutical Preparations
 MUFG,Mitsubishi UFJ Financial Group INC,63,年报,2011-07-28,"Commercial Banks, NEC"
-SAN,"Banco Santander, S.a.",90,年报,2018-03-28,"Commercial Banks, NEC"
-BUD,Anheuser-Busch InBev Sa/nv,101,年报,2017-03-22,Malt Beverages
-HDB,Hdfc Bank LTD,103,年报,2002-09-30,"Commercial Banks, NEC"
+SAN,"Banco Santander, S.a.",91,年报,2018-03-28,"Commercial Banks, NEC"
+BUD,Anheuser-Busch InBev Sa/nv,104,年报,2017-03-22,Malt Beverages
+HDB,Hdfc Bank LTD,106,年报,2002-09-30,"Commercial Banks, NEC"
 SMFG,"Sumitomo Mitsui Financial Group, Inc.",110,年报,2011-07-29,"Commercial Banks, NEC"
-UBS,UBS Group AG,115,年报,2017-03-10,National Commercial Banks
-IBN,Icici Bank LTD,116,年报,2012-07-31,"Commercial Banks, NEC"
-SNY,Sanofi,121,年报,2011-03-01,Pharmaceutical Preparations
+UBS,UBS Group AG,116,年报,2017-03-10,National Commercial Banks
+IBN,Icici Bank LTD,117,年报,2012-07-31,"Commercial Banks, NEC"
+SNY,Sanofi,123,年报,2011-03-01,Pharmaceutical Preparations
 BBVA,"Banco Bilbao Vizcaya Argentaria, S.a.",128,年报,2014-04-30,"Commercial Banks, NEC"
-BTI,British American Tobacco p.l.c.,129,年报,2020-03-26,Cigarettes
-MFG,Mizuho Financial Group INC,146,年报,2015-07-23,National Commercial Banks
-PBR,Petrobras - Petroleo Brasileiro SA,155,年报,2023-03-29,Crude Petroleum & Natural Gas
+BTI,British American Tobacco p.l.c.,130,年报,2020-03-26,Cigarettes
+MFG,Mizuho Financial Group INC,144,年报,2015-07-23,National Commercial Banks
+PBR,Petrobras - Petroleo Brasileiro SA,154,年报,2023-03-29,Crude Petroleum & Natural Gas
 BMO,Bank OF Montreal /can/,160,年报,2026-12-02,"Commercial Banks, NEC"
-GSK,GSK plc,169,年报,2023-03-10,Pharmaceutical Preparations
-BNS,Bank OF Nova Scotia,176,年报,2026-12-02,State Commercial Banks
-BN,Brookfield Corp Ltd.,181,没有,,Opeators of  Nonresidential Buildings
-CM,Canadian Imperial Bank OF Commerce /can/,182,年报,2026-12-03,"Commercial Banks, NEC"
-EQNR,Equinor ASA,189,年报,2017-03-17,Petroleum Refining
-AEM,Agnico Eagle Mines LTD,197,年报,2002-05-13,Gold and Silver Ores
-ING,ING Groep NV,208,年报,2012-03-21,"Commercial Banks, NEC"
-NGG,National Grid PLC,212,年报,2003-06-11,Natural Gas Transmission
-ITUB,Itau Unibanco Holding S.a.,226,年报,2020-04-27,State Commercial Banks
-AMX,America Movil SAB DE CV/,230,年报,2001-07-02,Telephone Communications (No Radiotelephone)
-E,ENI SPA,236,年报,2002-07-01,Crude Petroleum & Natural Gas
-RELX,Relx PLC,237,年报,2020-02-20,"Services-Business Services, NEC"
-RACE,Ferrari N.v.,242,年报,2016-02-25,Motor Vehicles & Passenger Car Bodies
-ARGX,Argenx SE,243,年报,2018-03-26,"Biological Products, (No Diagnostic Substances)"
-NTES,"NetEase, Inc.",244,年报,2002-06-21,Services-Prepackaged Software
-BCS,Barclays PLC,254,年报,2022-02-23,"Commercial Banks, NEC"
-TAK,Takeda Pharmaceutical CO LTD,256,年报,2019-06-27,Pharmaceutical Preparations
+GSK,GSK plc,171,年报,2023-03-10,Pharmaceutical Preparations
+BNS,Bank OF Nova Scotia,174,年报,2026-12-02,State Commercial Banks
+BN,Brookfield Corp Ltd.,180,没有,,Opeators of  Nonresidential Buildings
+CM,Canadian Imperial Bank OF Commerce /can/,184,年报,2026-12-03,"Commercial Banks, NEC"
+EQNR,Equinor ASA,185,年报,2017-03-17,Petroleum Refining
+AEM,Agnico Eagle Mines LTD,203,年报,2002-05-13,Gold and Silver Ores
+ING,ING Groep NV,205,年报,2012-03-21,"Commercial Banks, NEC"
+NGG,National Grid PLC,213,年报,2003-06-11,Natural Gas Transmission
+AMX,America Movil SAB DE CV/,226,年报,2001-07-02,Telephone Communications (No Radiotelephone)
+ITUB,Itau Unibanco Holding S.a.,228,年报,2020-04-27,State Commercial Banks
+E,ENI SPA,229,年报,2002-07-01,Crude Petroleum & Natural Gas
+RELX,Relx PLC,236,年报,2020-02-20,"Services-Business Services, NEC"
+ARGX,Argenx SE,242,年报,2018-03-26,"Biological Products, (No Diagnostic Substances)"
+RACE,Ferrari N.v.,246,年报,2016-02-25,Motor Vehicles & Passenger Car Bodies
+NTES,"NetEase, Inc.",247,年报,2002-06-21,Services-Prepackaged Software
+TAK,Takeda Pharmaceutical CO LTD,253,年报,2019-06-27,Pharmaceutical Preparations
+BCS,Barclays PLC,256,年报,2022-02-23,"Commercial Banks, NEC"
+LYG,Lloyds Banking Group plc,261,年报,2024-02-22,"Commercial Banks, NEC"
+MFC,Manulife Financial Corp,262,年报,2012-03-16,Life Insurance
 ASX,"ASE Technology Holding Co., Ltd.",263,年报,2001-06-28,Semiconductors & Related Devices
-LYG,Lloyds Banking Group plc,264,年报,2024-02-22,"Commercial Banks, NEC"
-MFC,Manulife Financial Corp,267,年报,2012-03-16,Life Insurance
-WPM,Wheaton Precious Metals Corp.,284,年报,2006-03-23,Gold and Silver Ores
+WPM,Wheaton Precious Metals Corp.,286,年报,2006-03-23,Gold and Silver Ores
 NWG,NatWest Group plc,289,年报,2023-02-24,"Commercial Banks, NEC"
-DB,Deutsche Bank Aktiengesellschaft,293,年报,2025-03-13,State Commercial Banks
-B,Barrick Mining Corp,297,年报,2002-04-29,Gold and Silver Ores
-BIP,Brookfield Infrastructure Partners Inc.,302,没有,,Natural Gas Transmisison & Distribution
-DEO,Diageo PLC,314,年报,2002-11-12,Beverages
-CCEP,Coca-cola Europacific Partners plc,328,年报,2017-04-12,Bottled & Canned Soft Drinks & Carbonated Waters
-FNV,Franco Nevada Corp,337,年报,2012-03-30,Gold and Silver Ores
-CVE,Cenovus Energy Inc.,344,年报,2010-02-18,Crude Petroleum & Natural Gas
+DB,Deutsche Bank Aktiengesellschaft,291,年报,2025-03-13,State Commercial Banks
+BIP,Brookfield Infrastructure Partners Inc.,300,没有,,Natural Gas Transmisison & Distribution
+B,Barrick Mining Corp,302,年报,2002-04-29,Gold and Silver Ores
+DEO,Diageo PLC,313,年报,2002-11-12,Beverages
+CCEP,Coca-cola Europacific Partners plc,327,年报,2017-04-12,Bottled & Canned Soft Drinks & Carbonated Waters
+FNV,Franco Nevada Corp,336,年报,2012-03-30,Gold and Silver Ores
+CVE,Cenovus Energy Inc.,338,年报,2010-02-18,Crude Petroleum & Natural Gas
 INFY,Infosys Ltd,345,年报,1999-05-17,Services-Computer Programming Services
-NOK,Nokia Corp,354,年报,2013-03-07,Radio & Tv Broadcasting & Communications Equipment
-HMC,Honda Motor CO LTD,359,年报,2002-07-10,Motor Vehicles & Passenger Car Bodies
-FER,Ferrovial N.v.,370,年报,2025-02-28,Heavy Construction Other Than Bldg Const - Contractors
-TRI,Thomson Reuters Corp /can/,374,年报,2002-05-02,Miscellaneous Publishing
-VIK,Viking Holdings Ltd,383,年报,2025-03-11,Water Transportation
-FMX,Mexican Economic Development INC,391,年报,2002-07-01,Bottled & Canned Soft Drinks & Carbonated Waters
-HLN,Haleon plc,393,年报,2023-03-20,"Perfumes, Cosmetics & Other Toilet Preparations"
-CHT,Chunghwa Telecom CO LTD,397,年报,2004-05-17,Radiotelephone Communications
-ABEV,Ambev S.a.,405,年报,2015-03-25,Beverages
-STM,STMicroelectronics N.v.,406,年报,1996-07-05,Semiconductors & Related Devices
-ESLT,Elbit Systems LTD,410,年报,2005-06-28,"Aircraft Parts & Auxiliary Equipment, NEC"
-AU,AngloGold Ashanti PLC,417,年报,2024-04-25,Gold and Silver Ores
-SLF,SUN Life Financial INC,418,年报,2006-02-13,Life Insurance
-VOD,Vodafone Group Public LTD CO,422,年报,2011-06-17,Radiotelephone Communications
-ALC,Alcon INC,423,年报,2003-03-31,Ophthalmic Goods
-KB,KB Financial Group Inc.,427,年报,2009-06-15,"Commercial Banks, NEC"
+NOK,Nokia Corp,352,年报,2013-03-07,Radio & Tv Broadcasting & Communications Equipment
+HMC,Honda Motor CO LTD,356,年报,2002-07-10,Motor Vehicles & Passenger Car Bodies
+TRI,Thomson Reuters Corp /can/,370,年报,2002-05-02,Miscellaneous Publishing
+FER,Ferrovial N.v.,371,年报,2025-02-28,Heavy Construction Other Than Bldg Const - Contractors
+VIK,Viking Holdings Ltd,384,年报,2025-03-11,Water Transportation
+CHT,Chunghwa Telecom CO LTD,389,年报,2004-05-17,Radiotelephone Communications
+FMX,Mexican Economic Development INC,392,年报,2002-07-01,Bottled & Canned Soft Drinks & Carbonated Waters
+HLN,Haleon plc,397,年报,2023-03-20,"Perfumes, Cosmetics & Other Toilet Preparations"
+ESLT,Elbit Systems LTD,404,年报,2005-06-28,"Aircraft Parts & Auxiliary Equipment, NEC"
+ABEV,Ambev S.a.,406,年报,2015-03-25,Beverages
+STM,STMicroelectronics N.v.,410,年报,1996-07-05,Semiconductors & Related Devices
+SLF,SUN Life Financial INC,415,年报,2006-02-13,Life Insurance
+VOD,Vodafone Group Public LTD CO,420,年报,2011-06-17,Radiotelephone Communications
+ALC,Alcon INC,422,年报,2003-03-31,Ophthalmic Goods
+AU,AngloGold Ashanti PLC,424,年报,2024-04-25,Gold and Silver Ores
+KB,KB Financial Group Inc.,425,年报,2009-06-15,"Commercial Banks, NEC"
+IX,Orix Corp,433,年报,1999-09-29,Miscellaneous Business Credit Institution
 BSBR,Banco Santander (Brasil) S.a.,435,年报,2017-03-28,"Commercial Banks, NEC"
-IX,Orix Corp,439,年报,1999-09-29,Miscellaneous Business Credit Institution
-ERIC,Ericsson LM Telephone CO,446,年报,2002-05-24,Radio & Tv Broadcasting & Communications Equipment
-GMAB,Genmab A/S,460,年报,2020-03-30,Pharmaceutical Preparations
-GFI,Gold Fields LTD,464,年报,2005-12-22,Gold and Silver Ores
+ERIC,Ericsson LM Telephone CO,445,年报,2002-05-24,Radio & Tv Broadcasting & Communications Equipment
+GMAB,Genmab A/S,459,年报,2020-03-30,Pharmaceutical Preparations
 NTR,Nutrien Ltd.,469,年报,2019-02-27,Agricultural Chemicals
-TS,Tenaris SA,472,年报,2003-06-30,"Steel Works, Blast Furnaces & Rolling Mills (Coke Ovens)"
-UMC,United Microelectronics Corp,474,年报,2002-06-13,Semiconductors & Related Devices
-RYAAY,Ryanair Holdings PLC,477,年报,2021-07-27,"Air Transportation, Scheduled"
-FTS,Fortis Inc.,480,年报,2017-02-16,Electric Services
-PBA,Pembina Pipeline Corp,482,年报,2013-03-01,Oil & Gas Field Exploration Services
+TS,Tenaris SA,470,年报,2003-06-30,"Steel Works, Blast Furnaces & Rolling Mills (Coke Ovens)"
+UMC,United Microelectronics Corp,475,年报,2002-06-13,Semiconductors & Related Devices
+GFI,Gold Fields LTD,476,年报,2005-12-22,Gold and Silver Ores
+PBA,Pembina Pipeline Corp,478,年报,2013-03-01,Oil & Gas Field Exploration Services
+RYAAY,Ryanair Holdings PLC,480,年报,2021-07-27,"Air Transportation, Scheduled"
+FTS,Fortis Inc.,484,年报,2017-02-16,Electric Services
 PUK,Prudential PLC,494,年报,2022-03-17,Life Insurance
 SHG,Shinhan Financial Group CO LTD,499,年报,2005-06-30,National Commercial Banks
-PHG,Koninklijke Philips NV,513,年报,1999-03-23,X-Ray Apparatus & Tubes & Related Irradiation Apparatus
-BBD,Bank Bradesco,516,年报,2013-04-30,State Commercial Banks
-BAP,Credicorp LTD,520,年报,2002-07-01,"Commercial Banks, NEC"
-TCOM,Trip.com Group Ltd,529,年报,2004-05-11,"Services-Business Services, NEC"
-BSP,Bending Spoons S.p.A.,531,没有,,"Services-Computer Programming, Data Processing, Etc."
-AER,AerCap Holdings N.v.,537,年报,2010-03-16,"Services-Equipment Rental & Leasing, NEC"
-NMR,Nomura Holdings INC,548,年报,2026-06-22,"Security Brokers, Dealers & Flotation Companies"
+PHG,Koninklijke Philips NV,515,年报,1999-03-23,X-Ray Apparatus & Tubes & Related Irradiation Apparatus
+BSP,Bending Spoons S.p.A.,516,没有,,"Services-Computer Programming, Data Processing, Etc."
+BAP,Credicorp LTD,525,年报,2002-07-01,"Commercial Banks, NEC"
+BBD,Bank Bradesco,528,年报,2013-04-30,State Commercial Banks
+AER,AerCap Holdings N.v.,532,年报,2010-03-16,"Services-Equipment Rental & Leasing, NEC"
+TCOM,Trip.com Group Ltd,539,年报,2004-05-11,"Services-Business Services, NEC"
 EC,Ecopetrol S.a.,555,年报,2010-07-15,Crude Petroleum & Natural Gas
+BEP,Brookfield Renewable Partners Inc.,556,没有,,Electric Services
+NMR,Nomura Holdings INC,557,年报,2026-06-22,"Security Brokers, Dealers & Flotation Companies"
 IHG,Intercontinental Hotels Group PLC /new/,558,年报,2004-04-08,Hotels & Motels
-TECK,Teck Resources LTD,571,年报,2009-03-24,Mining & Quarrying of  Nonmetallic Minerals (No Fuels)
-BEP,Brookfield Renewable Partners Inc.,574,没有,,Electric Services
-KGC,Kinross Gold Corp,600,年报,2002-05-10,Gold and Silver Ores
+TECK,Teck Resources LTD,570,年报,2009-03-24,Mining & Quarrying of  Nonmetallic Minerals (No Fuels)
+RCI,Rogers Communications INC,612,年报,2002-05-22,Cable & Other Pay Television Services
 GFS,Globalfoundries Inc.,613,年报,2022-03-31,Semiconductors & Related Devices
-RCI,Rogers Communications INC,618,年报,2002-05-22,Cable & Other Pay Television Services
-BEKE,KE Holdings Inc.,619,年报,2021-04-06,Real Estate Agents & Managers (For Others)
+KGC,Kinross Gold Corp,614,年报,2002-05-10,Gold and Silver Ores
 BNTX,BioNTech SE,625,年报,2020-03-31,"Biological Products, (No Diagnostic Substances)"
-VIV,Telefonica Brasil S.a.,629,年报,2013-03-20,Telephone Communications (No Radiotelephone)
-WIT,Wipro LTD,632,年报,2001-06-20,Services-Computer Programming Services
-BCE,BCE INC,648,年报,2002-05-01,Telephone Communications (No Radiotelephone)
-CIB,Grupo Cibest S.a.,649,年报,2026-04-08,"Commercial Banks, NEC"
-BCH,Bank OF Chile,664,年报,2003-06-25,"Commercial Banks, NEC"
-AS,"Amer Sports, Inc.",682,年报,2024-03-18,Apparel & Other Finishd Prods of  Fabrics & Similar Matl
-GFL,GFL Environmental Inc.,686,年报,2021-02-26,Refuse Systems
-GIB,CGI INC,688,年报,2002-02-21,Services-Management Consulting Services
-ASND,Ascendis Pharma A/S,692,年报,2015-03-26,Pharmaceutical Preparations
-TME,Tencent Music Entertainment Group,695,年报,2019-04-19,Radio Broadcasting Stations
-SBS,Companhia DE Saneamento Basico DO Estado DE SAO Paulo-sabesp,697,年报,2011-06-28,Water Supply
-KSPI,Joint Stock Co Kaspi.kz,704,年报,2024-04-29,"Services-Business Services, NEC"
-HTHT,H World Group Ltd,708,年报,2011-04-07,Hotels & Motels
-WF,Woori Financial Group Inc.,715,年报,2004-06-30,"Commercial Banks, NEC"
-ICLR,Icon PLC,730,年报,2003-10-21,Services-Commercial Physical & Biological Research
-EMA,Emera INC,735,年报,2012-03-29,Electric Services
-TU,Telus Corp,737,年报,2002-05-09,Radiotelephone Communications
-ZTO,ZTO Express (Cayman) Inc.,741,年报,2017-04-27,Trucking & Courier Services (No Air)
-TSEM,Tower Semiconductor LTD,767,年报,2009-06-30,Semiconductors & Related Devices
-YPF,YPF Sociedad Anonima,779,年报,2012-05-16,Petroleum Refining
-TIGO,Millicom International Cellular SA,780,年报,2002-06-25,Radiotelephone Communications
-LTM,Latam Airlines Group S.a.,782,年报,2002-07-01,"Air Transportation, Scheduled"
-BSAC,Banco Santander Chile,785,年报,2002-05-31,"Commercial Banks, NEC"
-EMBJ,Embraer S.a.,787,年报,2008-05-19,Aircraft
-PAAS,PAN American Silver Corp,801,年报,2002-05-20,Gold and Silver Ores
-SQM,Chemical & Mining CO OF Chile INC,802,年报,2002-06-28,Mining & Quarrying of  Nonmetallic Minerals (No Fuels)
-SNN,Smith & Nephew PLC,820,年报,2017-03-06,"Orthopedic, Prosthetic & Surgical Appliances & Supplies"
-PAC,Pacific Airport Group,828,年报,2007-05-10,"Airports, Flying Fields & Airport Terminal Services"
-CX,Cemex SAB DE CV,834,年报,2013-04-24,"Cement, Hydraulic"
-KEP,Korea Electric Power Corp,840,年报,2004-06-30,Electric Services
-FUTU,Futu Holdings Ltd,847,年报,2020-04-27,"Security Brokers, Dealers & Flotation Companies"
-AEG,Aegon Ltd.,859,年报,2007-03-30,Life Insurance
-RTO,Rentokil Initial PLC /FI,869,年报,2023-04-04,Services-Management Services
-MICC,Magnum Ice Cream Co N.v.,873,年报,2026-03-18,Ice Cream & Frozen Desserts
-RDY,DR Reddys Laboratories LTD,875,年报,2018-06-15,Pharmaceutical Preparations
-WSE,Wise Group plc,883,年报,2026-06-25,"Services-Business Services, NEC"
-SKM,SK Telecom CO LTD,888,年报,2002-06-28,Radiotelephone Communications
-AGI,Alamos Gold INC,901,年报,2003-06-30,Gold and Silver Ores
-FRO,Frontline plc,908,年报,1999-07-15,Deep Sea Foreign Transportation of  Freight
-TLK,Perusahaan Perseroan Persero PT Telekomunikasi Indonesia TBK,909,年报,2003-04-17,Telephone Communications (No Radiotelephone)
-ENLT,Enlight Renewable Energy Ltd.,916,年报,2023-03-30,Electric Services
-FMS,Fresenius Medical Care AG,921,年报,2006-03-02,"Services-Misc Health & Allied Services, NEC"
-EQX,Equinox Gold Corp.,927,年报,2020-05-14,Gold and Silver Ores
-MAAS,Maase Inc.,939,年报,2019-10-15,Investment Advice
-SUZ,Suzano S.a.,951,年报,2019-04-30,Paper Mills
-LLYVA,"Liberty Live Holdings, Inc.",953,季报,2025-11-13,Services-Amusement & Recreation Services
-PSO,Pearson PLC,967,年报,2016-03-23,Books: Publishing or  Publishing & Printing
-QGEN,Qiagen N.v.,981,年报,2002-04-02,"Biological Products, (No Diagnostic Substances)"
-STN,Stantec INC,982,年报,2006-03-30,Services-Engineering Services
-PAYP,PayPay Corp,986,年报,2026-06-30,"Services-Business Services, NEC"
-IAG,Iamgold Corp,993,年报,2008-03-31,Gold and Silver Ores
-ONON,On Holding AG,1002,年报,2022-03-18,Rubber & Plastics Footwear
-YMM,Full Truck Alliance Co. Ltd.,1008,年报,2022-04-25,Services-Prepackaged Software
-CAE,CAE INC,1009,年报,2002-08-16,"Miscellaneous Electrical Machinery, Equipment & Supplies"
+BEKE,KE Holdings Inc.,626,年报,2021-04-06,Real Estate Agents & Managers (For Others)
+WIT,Wipro LTD,629,年报,2001-06-20,Services-Computer Programming Services
+VIV,Telefonica Brasil S.a.,637,年报,2013-03-20,Telephone Communications (No Radiotelephone)
+BCE,BCE INC,650,年报,2002-05-01,Telephone Communications (No Radiotelephone)
+CIB,Grupo Cibest S.a.,651,年报,2026-04-08,"Commercial Banks, NEC"
+BCH,Bank OF Chile,666,年报,2003-06-25,"Commercial Banks, NEC"
+AS,"Amer Sports, Inc.",685,年报,2024-03-18,Apparel & Other Finishd Prods of  Fabrics & Similar Matl
+GIB,CGI INC,686,年报,2002-02-21,Services-Management Consulting Services
+GFL,GFL Environmental Inc.,694,年报,2021-02-26,Refuse Systems
+ASND,Ascendis Pharma A/S,698,年报,2015-03-26,Pharmaceutical Preparations
+HTHT,H World Group Ltd,699,年报,2011-04-07,Hotels & Motels
+SBS,Companhia DE Saneamento Basico DO Estado DE SAO Paulo-sabesp,702,年报,2011-06-28,Water Supply
+KSPI,Joint Stock Co Kaspi.kz,712,年报,2024-04-29,"Services-Business Services, NEC"
+TME,Tencent Music Entertainment Group,713,年报,2019-04-19,Radio Broadcasting Stations
+WF,Woori Financial Group Inc.,717,年报,2004-06-30,"Commercial Banks, NEC"
+TU,Telus Corp,736,年报,2002-05-09,Radiotelephone Communications
+ICLR,Icon PLC,738,年报,2003-10-21,Services-Commercial Physical & Biological Research
+EMA,Emera INC,741,年报,2012-03-29,Electric Services
+ZTO,ZTO Express (Cayman) Inc.,748,年报,2017-04-27,Trucking & Courier Services (No Air)
+YPF,YPF Sociedad Anonima,774,年报,2012-05-16,Petroleum Refining
+BSAC,Banco Santander Chile,782,年报,2002-05-31,"Commercial Banks, NEC"
+TIGO,Millicom International Cellular SA,784,年报,2002-06-25,Radiotelephone Communications
+LTM,Latam Airlines Group S.a.,787,年报,2002-07-01,"Air Transportation, Scheduled"
+TSEM,Tower Semiconductor LTD,789,年报,2009-06-30,Semiconductors & Related Devices
+EMBJ,Embraer S.a.,792,年报,2008-05-19,Aircraft
+SQM,Chemical & Mining CO OF Chile INC,817,年报,2002-06-28,Mining & Quarrying of  Nonmetallic Minerals (No Fuels)
+PAAS,PAN American Silver Corp,822,年报,2002-05-20,Gold and Silver Ores
+SNN,Smith & Nephew PLC,830,年报,2017-03-06,"Orthopedic, Prosthetic & Surgical Appliances & Supplies"
+PAC,Pacific Airport Group,835,年报,2007-05-10,"Airports, Flying Fields & Airport Terminal Services"
+KEP,Korea Electric Power Corp,838,年报,2004-06-30,Electric Services
+CX,Cemex SAB DE CV,841,年报,2013-04-24,"Cement, Hydraulic"
+AEG,Aegon Ltd.,854,年报,2007-03-30,Life Insurance
+RTO,Rentokil Initial PLC /FI,871,年报,2023-04-04,Services-Management Services
+FUTU,Futu Holdings Ltd,873,年报,2020-04-27,"Security Brokers, Dealers & Flotation Companies"
+FRO,Frontline plc,875,年报,1999-07-15,Deep Sea Foreign Transportation of  Freight
+RDY,DR Reddys Laboratories LTD,878,年报,2018-06-15,Pharmaceutical Preparations
+MICC,Magnum Ice Cream Co N.v.,880,年报,2026-03-18,Ice Cream & Frozen Desserts
+WSE,Wise Group plc,891,年报,2026-06-25,"Services-Business Services, NEC"
+SKM,SK Telecom CO LTD,892,年报,2002-06-28,Radiotelephone Communications
+TLK,Perusahaan Perseroan Persero PT Telekomunikasi Indonesia TBK,907,年报,2003-04-17,Telephone Communications (No Radiotelephone)
+AGI,Alamos Gold INC,910,年报,2003-06-30,Gold and Silver Ores
+FMS,Fresenius Medical Care AG,918,年报,2006-03-02,"Services-Misc Health & Allied Services, NEC"
+ENLT,Enlight Renewable Energy Ltd.,927,年报,2023-03-30,Electric Services
+EQX,Equinox Gold Corp.,937,年报,2020-05-14,Gold and Silver Ores
+SUZ,Suzano S.a.,942,年报,2019-04-30,Paper Mills
+LLYVA,"Liberty Live Holdings, Inc.",959,季报,2025-11-13,Services-Amusement & Recreation Services
+PSO,Pearson PLC,965,年报,2016-03-23,Books: Publishing or  Publishing & Printing
+STN,Stantec INC,971,年报,2006-03-30,Services-Engineering Services
+QGEN,Qiagen N.v.,978,年报,2002-04-02,"Biological Products, (No Diagnostic Substances)"
+PAYP,PayPay Corp,990,年报,2026-06-30,"Services-Business Services, NEC"
+CAE,CAE INC,996,年报,2002-08-16,"Miscellaneous Electrical Machinery, Equipment & Supplies"
+ONON,On Holding AG,999,年报,2022-03-18,Rubber & Plastics Footwear
+IAG,Iamgold Corp,1013,年报,2008-03-31,Gold and Silver Ores
 TIMB,TIM S.a.,1024,年报,2021-04-30,Telephone Communications (No Radiotelephone)
-HMY,Harmony Gold Mining CO LTD,1026,年报,2005-11-03,Gold and Silver Ores
-NVMI,Nova Ltd.,1028,年报,2002-05-09,Optical Instruments & Lenses
-GGB,Gerdau S.a.,1058,年报,2002-06-14,"Steel Works, Blast Furnaces & Rolling & Finishing Mills"
-KT,KT Corp,1068,年报,2002-06-28,Telephone Communications (No Radiotelephone)
-XP,XP Inc.,1075,年报,2020-04-29,"Security Brokers, Dealers & Flotation Companies"
-HBM,Hudbay Minerals Inc.,1081,年报,2006-03-22,Metal Mining
-ELPC,Energy CO OF Parana,1100,年报,2020-04-27,Electric Services
-TBBB,BBB Foods INC,1120,年报,2024-04-30,Retail-Grocery Stores
-ASR,Southeast Airport Group,1121,年报,2002-06-25,"Airports, Flying Fields & Airport Terminal Services"
-TFII,TFI International Inc.,1122,年报,2021-02-18,Trucking & Courier Services (No Air)
-SOBO,South Bow Corp,1128,年报,2025-03-06,Pipe Lines (No Natural Gas)
-DSGX,Descartes Systems Group INC,1135,年报,2002-07-17,Services-Prepackaged Software
-EGO,Eldorado Gold Corp /FI,1140,年报,2006-04-03,Gold and Silver Ores
-VFS,VinFast Auto Ltd.,1141,年报,2023-08-18,Motor Vehicles & Passenger Car Bodies
-SSL,Sasol LTD,1180,年报,2003-10-28,Crude Petroleum & Natural Gas
-ABVX,Abivax S.a.,1192,年报,2024-04-05,Pharmaceutical Preparations
-EDU,New Oriental Education & Technology Group Inc.,1193,年报,2007-11-13,Services-Educational Services
-BZ,Kanzhun Ltd,1228,年报,2022-04-28,"Services-Computer Programming, Data Processing, Etc."
-CPA,"Copa Holdings, S.a.",1231,年报,2006-06-30,"Air Transportation, Scheduled"
-OR,OR Royalties Inc.,1238,年报,2017-03-27,Gold and Silver Ores
-BTG,B2gold Corp,1239,年报,2014-04-01,Gold and Silver Ores
-FSV,FirstService Corp,1240,年报,2016-02-23,Real Estate
-GIL,Gildan Activewear Inc.,1248,年报,2002-02-15,Apparel & Other Finishd Prods of  Fabrics & Similar Matl
+YMM,Full Truck Alliance Co. Ltd.,1029,年报,2022-04-25,Services-Prepackaged Software
+NVMI,Nova Ltd.,1030,年报,2002-05-09,Optical Instruments & Lenses
+GGB,Gerdau S.a.,1044,年报,2002-06-14,"Steel Works, Blast Furnaces & Rolling & Finishing Mills"
+HMY,Harmony Gold Mining CO LTD,1047,年报,2005-11-03,Gold and Silver Ores
+KT,KT Corp,1069,年报,2002-06-28,Telephone Communications (No Radiotelephone)
+HBM,Hudbay Minerals Inc.,1084,年报,2006-03-22,Metal Mining
+XP,XP Inc.,1088,年报,2020-04-29,"Security Brokers, Dealers & Flotation Companies"
+ELPC,Energy CO OF Parana,1103,年报,2020-04-27,Electric Services
+TBBB,BBB Foods INC,1117,年报,2024-04-30,Retail-Grocery Stores
+DSGX,Descartes Systems Group INC,1118,年报,2002-07-17,Services-Prepackaged Software
+SOBO,South Bow Corp,1120,年报,2025-03-06,Pipe Lines (No Natural Gas)
+TFII,TFI International Inc.,1123,年报,2021-02-18,Trucking & Courier Services (No Air)
+VFS,VinFast Auto Ltd.,1126,年报,2023-08-18,Motor Vehicles & Passenger Car Bodies
+ASR,Southeast Airport Group,1128,年报,2002-06-25,"Airports, Flying Fields & Airport Terminal Services"
+SSL,Sasol LTD,1166,年报,2003-10-28,Crude Petroleum & Natural Gas
+EGO,Eldorado Gold Corp /FI,1171,年报,2006-04-03,Gold and Silver Ores
+EDU,New Oriental Education & Technology Group Inc.,1180,年报,2007-11-13,Services-Educational Services
+ABVX,Abivax S.a.,1218,年报,2024-04-05,Pharmaceutical Preparations
+CPA,"Copa Holdings, S.a.",1220,年报,2006-06-30,"Air Transportation, Scheduled"
+FSV,FirstService Corp,1234,年报,2016-02-23,Real Estate
+GIL,Gildan Activewear Inc.,1241,年报,2002-02-15,Apparel & Other Finishd Prods of  Fabrics & Similar Matl
+CMBT,Cmb.tech NV,1242,年报,2015-04-30,Deep Sea Foreign Transportation of  Freight
 GLBE,Global-E Online Ltd.,1253,年报,2022-03-28,Services-Prepackaged Software
-TFPM,Triple Flag Precious Metals Corp.,1254,年报,2023-03-30,Mineral Royalty Traders
-SBSW,Sibanye Stillwater Ltd,1265,年报,2020-04-28,Gold and Silver Ores
-PAGP,Plains GP Holdings LP,1278,季报,2013-11-22,Pipe Lines (No Natural Gas)
-UGP,Ultrapar Holdings INC,1292,年报,2002-05-29,Natural Gas Distribution
-BBUC,Brookfield Business Corp,1297,年报,2017-03-10,Construction - Special Trade Contractors
-CMBT,Cmb.tech NV,1298,年报,2015-04-30,Deep Sea Foreign Transportation of  Freight
-SGHC,Super Group (sghc) Ltd,1300,年报,2022-02-02,Services-Miscellaneous Amusement & Recreation
-ENIC,Enel Chile S.a.,1315,年报,2016-05-02,Electric Services
-KLAR,Klarna Group plc,1322,年报,2026-02-26,Finance Services
-WPP,WPP plc,1325,年报,2013-04-30,Services-Advertising Agencies
-VIST,"Vista Energy, S.a.b. de C.v.",1330,年报,2020-04-30,Crude Petroleum & Natural Gas
-AG,First Majestic Silver Corp,1344,年报,2011-03-31,Gold and Silver Ores
-AUGO,Aura Minerals Inc.,1350,年报,2026-04-01,Metal Mining
-TAL,TAL Education Group,1354,年报,2011-07-25,Services-Educational Services
-VIPS,Vipshop Holdings Ltd,1357,年报,2013-04-10,Retail-Catalog & Mail-Order Houses
-CIG,Energy CO OF Minas Gerais,1362,年报,2003-03-26,Electric Services
-GGAL,Grupo Financiero Galicia SA,1367,年报,2002-07-01,"Commercial Banks, NEC"
-OGC,OceanaGold Corp,1374,没有,,Metal Mining
-BVN,Buenaventura Mining CO INC,1376,年报,2002-06-21,Metal Mining
-MMYT,MakeMyTrip Ltd,1383,年报,2011-09-02,Transportation Services
-BILI,Bilibili Inc.,1391,年报,2019-03-29,Services-Computer Processing & Data Preparation
+BZ,Kanzhun Ltd,1254,年报,2022-04-28,"Services-Computer Programming, Data Processing, Etc."
+OR,OR Royalties Inc.,1256,年报,2017-03-27,Gold and Silver Ores
+BTG,B2gold Corp,1258,年报,2014-04-01,Gold and Silver Ores
+TFPM,Triple Flag Precious Metals Corp.,1262,年报,2023-03-30,Mineral Royalty Traders
+PAGP,Plains GP Holdings LP,1267,季报,2013-11-22,Pipe Lines (No Natural Gas)
+UGP,Ultrapar Holdings INC,1269,年报,2002-05-29,Natural Gas Distribution
+SBSW,Sibanye Stillwater Ltd,1284,年报,2020-04-28,Gold and Silver Ores
+BBUC,Brookfield Business Corp,1290,年报,2017-03-10,Construction - Special Trade Contractors
+SGHC,Super Group (sghc) Ltd,1294,年报,2022-02-02,Services-Miscellaneous Amusement & Recreation
+ENIC,Enel Chile S.a.,1310,年报,2016-05-02,Electric Services
+VIST,"Vista Energy, S.a.b. de C.v.",1313,年报,2020-04-30,Crude Petroleum & Natural Gas
+WPP,WPP plc,1321,年报,2013-04-30,Services-Advertising Agencies
+TAL,TAL Education Group,1346,年报,2011-07-25,Services-Educational Services
+KLAR,Klarna Group plc,1348,年报,2026-02-26,Finance Services
+VIPS,Vipshop Holdings Ltd,1353,年报,2013-04-10,Retail-Catalog & Mail-Order Houses
+GGAL,Grupo Financiero Galicia SA,1354,年报,2002-07-01,"Commercial Banks, NEC"
+CIG,Energy CO OF Minas Gerais,1356,年报,2003-03-26,Electric Services
+AUGO,Aura Minerals Inc.,1366,年报,2026-04-01,Metal Mining
+AG,First Majestic Silver Corp,1373,年报,2011-03-31,Gold and Silver Ores
+IFS,Intercorp Financial Services Inc.,1379,年报,2020-04-22,"Commercial Banks, NEC"
+MDA,MDA Space Ltd.,1380,没有,,Guided Missiles & Space Vehicles & Parts
+MMYT,MakeMyTrip Ltd,1384,年报,2011-09-02,Transportation Services
+OGC,OceanaGold Corp,1388,没有,,Metal Mining
+SIMO,Silicon Motion Technology Corp,1390,年报,2006-06-30,Semiconductors & Related Devices
 ATAT,Atour Lifestyle Holdings Ltd,1392,年报,2023-04-28,Hotels & Motels
-MDA,MDA Space Ltd.,1395,没有,,Guided Missiles & Space Vehicles & Parts
-SIMO,Silicon Motion Technology Corp,1396,年报,2006-06-30,Semiconductors & Related Devices
-VEON,Veon Ltd.,1397,年报,2011-06-30,Radiotelephone Communications
-IFS,Intercorp Financial Services Inc.,1408,年报,2020-04-22,"Commercial Banks, NEC"
-NICE,Nice Ltd.,1412,年报,2002-06-24,Services-Prepackaged Software
-BLTE,"Belite Bio, INC",1421,年报,2023-03-31,Pharmaceutical Preparations
-NXE,NexGen Energy Ltd.,1425,年报,2018-03-05,Miscellaneous Metal Ores
-TAC,Transalta Corp,1449,年报,2005-04-01,Electric Services
-CIGI,Colliers International Group Inc.,1464,季报,1999-08-12,Real Estate
-DOX,Amdocs LTD,1465,年报,1999-01-15,Services-Computer Programming Services
-OMAB,Central North Airport Group,1468,年报,2007-07-02,"Airports, Flying Fields & Airport Terminal Services"
-WFG,"West Fraser Timber Co., LTD",1476,年报,2022-02-15,"Sawmills & Planting Mills, General"
-MEOH,Methanex Corp,1487,年报,2002-04-11,Industrial Organic Chemicals
-GLNG,Golar LNG LTD,1490,年报,2003-06-30,Water Transportation
-GRFS,Grifols SA,1492,年报,2011-04-07,Pharmaceutical Preparations
-HAFN,Hafnia Ltd,1493,年报,2025-04-30,Transportation Services
-BIRK,Birkenstock Holding plc,1498,年报,2024-01-18,"Footwear, (No Rubber)"
+VEON,Veon Ltd.,1394,年报,2011-06-30,Radiotelephone Communications
+BVN,Buenaventura Mining CO INC,1402,年报,2002-06-21,Metal Mining
+BLTE,"Belite Bio, INC",1409,年报,2023-03-31,Pharmaceutical Preparations
+NICE,Nice Ltd.,1424,年报,2002-06-24,Services-Prepackaged Software
+HAFN,Hafnia Ltd,1426,年报,2025-04-30,Transportation Services
+NXE,NexGen Energy Ltd.,1429,年报,2018-03-05,Miscellaneous Metal Ores
+TAC,Transalta Corp,1441,年报,2005-04-01,Electric Services
+DOX,Amdocs LTD,1449,年报,1999-01-15,Services-Computer Programming Services
+GRFS,Grifols SA,1451,年报,2011-04-07,Pharmaceutical Preparations
+BILI,Bilibili Inc.,1454,年报,2019-03-29,Services-Computer Processing & Data Preparation
+CIGI,Colliers International Group Inc.,1456,季报,1999-08-12,Real Estate
+MEOH,Methanex Corp,1464,年报,2002-04-11,Industrial Organic Chemicals
+OMAB,Central North Airport Group,1470,年报,2007-07-02,"Airports, Flying Fields & Airport Terminal Services"
+GLNG,Golar LNG LTD,1474,年报,2003-06-30,Water Transportation
+MAAS,Maase Inc.,1476,年报,2019-10-15,Investment Advice
+PLMR,"Palomar Holdings, Inc.",1478,季报,2019-05-17,"Fire, Marine & Casualty Insurance"
+WFG,"West Fraser Timber Co., LTD",1479,年报,2022-02-15,"Sawmills & Planting Mills, General"
+EXTR,Extreme Networks INC,1487,季报,2013-01-31,Computer Communications Equipment
+AVPT,"AvePoint, Inc.",1494,季报,2019-11-12,Services-Prepackaged Software
+BMI,Badger Meter INC,1497,季报,2014-02-20,Totalizing Fluid Meters & Counting Devices
